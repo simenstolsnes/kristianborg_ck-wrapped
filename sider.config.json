@@ -1,0 +1,25 @@
+{
+  "sider": [
+    { "id": "apning", "paa": true, "bilde": "logo.png" },
+    { "id": "kilometer", "paa": true },
+    { "id": "hoydemeter", "paa": true },
+    { "id": "maaneder", "paa": true },
+    { "id": "klokka", "paa": true },
+    { "id": "klubbvaer", "paa": true },
+    { "id": "hamburgere", "paa": false },
+    { "id": "startnumre", "paa": true },
+    { "id": "raskest", "paa": true },
+    { "id": "watt", "paa": true },
+    { "id": "klatring", "paa": true },
+    { "id": "allvaer", "paa": true },
+    { "id": "private", "paa": true },
+    { "id": "kudosquiz", "paa": true },
+    { "id": "kudosanalyse", "paa": true },
+    { "id": "kudosfolger", "paa": true },
+    { "id": "bildekudos", "paa": true, "bilde": "dfd3bd41-ea9a-40fd-950b-66c251a4882d.jpg" },
+    { "id": "fellestur", "paa": true, "bilde": "f37dde00-4a4e-4446-8f16-9bd55a5608d2.jpg" },
+    { "id": "lengst", "paa": true },
+    { "id": "feltet", "paa": true },
+    { "id": "kuriosa", "paa": false }
+  ]
+}

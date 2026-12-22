@@ -1,0 +1,37 @@
+@font-face{font-family:Barlow;font-weight:400;src:url(/skrift/barlow-latin-400-normal.woff2)}
+@font-face{font-family:Barlow;font-weight:500;src:url(/skrift/barlow-latin-500-normal.woff2)}
+@font-face{font-family:Barlow;font-weight:600;src:url(/skrift/barlow-latin-600-normal.woff2)}
+@font-face{font-family:"Barlow Condensed";font-weight:800;src:url(/skrift/barlow-condensed-latin-800-normal.woff2)}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-style:italic;src:url(/skrift/barlow-condensed-latin-800-italic.woff2)}
+:root{--p:#016C66;--s:#A54F16;--natt:#03211F;--dyp:#014A46;--mint:#D3EBE5;--mel:#8FC4BB;--smidig:cubic-bezier(.2,.9,.3,1.1)}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%;overflow:hidden;background:#021513}
+#scene{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;font:500 32px/1.3 Barlow,sans-serif;color:#fff;user-select:none}
+#scene:focus{outline:0}
+.side{position:absolute;inset:0;padding:84px 80px 56px;overflow:hidden}
+/* Bare transform, så skjermkortet flytter ferdig tegnede flater i stedet for å tegne alt på nytt. */
+.side.ny{animation:sveip .45s cubic-bezier(.3,.8,.3,1) backwards;will-change:transform}.side.ny.bak{animation-name:sveipbak}
+@keyframes sveip{from{transform:translateX(100%)}}@keyframes sveipbak{from{transform:translateX(-100%)}}
+.gronn{background:var(--p)}.natt{background:var(--natt)}.dyp{background:var(--dyp)}.mint{background:var(--mint);color:var(--natt)}.hvit{background:#fff;color:var(--natt)}
+.side>*{position:relative}.fyll{position:absolute!important;inset:0;width:100%;height:100%}.abs{position:absolute!important}
+svg{display:block;overflow:visible}
+h1,h2,h3,.bc{font-family:"Barlow Condensed",sans-serif;font-weight:800;line-height:.95}
+h2{font-size:92px;font-style:italic;text-wrap:balance}h3{font-size:46px}
+.stor{font-family:"Barlow Condensed",sans-serif;font-weight:800;line-height:.9;white-space:nowrap}
+.under{font-size:38px;font-weight:600;line-height:1.25}.liten{font-size:28px}.kred{font-size:26px;font-weight:400;position:absolute!important;left:80px;bottom:24px}
+.inn{animation:inn .7s var(--smidig) calc(var(--d,0)*.18s + .4s) backwards}
+@keyframes inn{from{opacity:0;transform:translateY(40px)}}
+[data-steg]{opacity:0;transform:translateY(24px);transition:opacity .45s,transform .6s var(--smidig)}
+[data-steg].vist{opacity:1;transform:none}
+.straks [data-steg]{transition:none}
+#linje{position:absolute;z-index:5;top:26px;left:80px;right:80px;display:flex;gap:8px}
+#linje i{flex:1;height:5px;border-radius:3px;background:currentColor;opacity:.28}#linje .f{opacity:1}
+#prikker{position:absolute;z-index:5;right:80px;top:44px;display:flex;gap:9px}#prikker i{width:12px;height:12px;border-radius:50%;background:currentColor;opacity:.75}
+#merke{position:absolute;z-index:6;left:80px;top:38px;font-size:26px;line-height:1.2;font-weight:600;opacity:.8}
+ol{list-style:none;padding:0}
+.liste li{display:grid;grid-template-columns:.7em 1fr auto;align-items:center;gap:22px;border-top:3px solid #ffffff3d;padding:14px 0;font:800 58px/1 "Barlow Condensed",sans-serif}
+.liste li .nr{opacity:.65}.liste li .n{font-size:.82em}.liste small{font:500 28px Barlow,sans-serif}
+.mint .liste li,.hvit .liste li{border-color:#03211f33}
+.tilpass{display:block;width:100%}.liste.vinner li.en{height:136px;padding:0}.liste.vinner li.en .tilpass{max-height:128px}
+.liste.vinner li:first-child{border:0}.liste li.en{font-size:84px}.liste li.en .n{font-size:.78em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

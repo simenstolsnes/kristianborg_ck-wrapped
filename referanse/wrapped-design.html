@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kristianborg året på hjul</title>
+<meta name="claude:search" content="Designutkast til en årsoppsummering for Kristianborg sykkelklubb, laget for storskjerm i liggende format, i samme sjanger som Wrapped. Tretten animerte sider med eksempeltall: kilometer, høydemeter, måneder, klokkeslett, topplister for lengst, raskest og mest klatring, quiz, kudosanalyse, langtur og sluttfelt. Dyp grønn med små rustrøde detaljer. Styres med piltaster, klikk eller presentasjonsklikker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--p:#016C66;--s:#A54F16;--night:#03211f;--deep:#014a46;--pale:#d3ebe5;--w:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#021513;color:#fff;font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:.92;margin:0}
+p{margin:0}button{font:inherit;color:inherit;cursor:pointer}svg{display:block}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#box{position:relative;width:100%;height:min(calc(100dvh - 68px),56.25vw);overflow:hidden;background:#021513}
+#box:fullscreen{height:100%}
+#st{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;font-size:32px;line-height:1.35}
+#bars{position:absolute;z-index:3;top:26px;left:80px;right:80px;display:flex;gap:8px;pointer-events:none}
+#bars i{flex:1;height:5px;border-radius:3px;background:currentColor;opacity:.28}#bars .f{opacity:1}
+#st.ink #bars{color:var(--night)}
+.s{position:absolute;inset:0;padding:84px 80px 60px;overflow:hidden;visibility:hidden}
+.s.on,.s.off{visibility:visible}.s.on{z-index:2}.s.off{z-index:1}
+.go .s.on{animation:wipe .75s cubic-bezier(.7,0,.2,1)}@keyframes wipe{from{clip-path:polygon(110% 0,130% 0,110% 100%,90% 100%)}to{clip-path:polygon(-25% 0,130% 0,110% 100%,-45% 100%)}}
+.s>*{position:relative}.art{position:absolute!important;inset:0;width:100%;height:100%}
+.s h2{font-size:92px;font-style:italic;text-wrap:balance}.ink2{color:var(--night)}
+.js .s .r{opacity:0;transform:translateY(40px)}
+.js .s.on .r{opacity:1;transform:none;transition:opacity .5s,transform .7s cubic-bezier(.2,.9,.3,1.2);transition-delay:calc(var(--d,0)*.18s + .45s)}
+b,strong{font-weight:600}
+</style>
+<div id="box" tabindex="0" aria-label="Presentasjon"><div id="st"><div id="bars"></div>
+
+<style>#s1{background:var(--p)}#s1 h1{font-size:250px;font-style:italic;line-height:.84;margin-top:62px}
+#wheel{position:absolute;width:1120px;left:790px;top:70px}#spokes{transform-origin:200px 200px;animation:spin 14s linear infinite}
+.on #wheel{animation:roll 1.8s cubic-bezier(.15,.8,.3,1)}@keyframes spin{to{transform:rotate(360deg)}}@keyframes roll{from{transform:translateX(900px) rotate(320deg)}}</style>
+<section class="s" id="s1" data-n="Åpning" data-data="Klubbnavn og år." data-pic="Klubblogo, om dere har en.">
+<svg id="wheel" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="188" fill="none" stroke="#03211f" stroke-width="20"/><circle cx="200" cy="200" r="171" fill="none" stroke="#d3ebe5" stroke-width="8"/><g id="spokes"></g></svg>
+<p class="r" style="font-size:42px;font-weight:600">Kristianborg sykkelklubb</p><h1 class="r" style="--d:1">Året<br>på hjul<br>2026</h1></section>
+
+<style>#s2{background:var(--pale)}.odo{display:flex;font-size:290px;height:1em;line-height:1;overflow:hidden;margin:14px 0 6px}
+.odo b{font-weight:800;display:block;height:1em;width:.45em}.odo b.g{width:.15em}.odo span{display:block;height:1em;text-align:center}
+.js .on .odo b{transform:translateY(calc(var(--v)*-1em));transition:transform 2.4s cubic-bezier(.15,.85,.2,1);transition-delay:calc(var(--i)*.14s + .4s)}</style>
+<section class="s ink2" id="s2" data-ink data-n="Kilometer" data-data="Sum av distanse for alle turer." data-pic="Ingen. Tegnet rytter i klubbdrakt.">
+<svg class="art" viewBox="0 0 1600 900" aria-hidden="true"><circle cx="1370" cy="230" r="86" fill="#fff"/><g id="h1" fill="#8fc4bb"></g><g id="h2" fill="var(--p)"></g><rect y="745" width="1600" height="155" fill="#03211f"/><g id="dash" fill="#fff"></g><g id="hero" transform="translate(900 342) scale(2.9)"></g></svg>
+<h2 class="r">Så langt syklet vi sammen</h2><div class="big odo" id="odo" role="img" aria-label="48 620"></div>
+<p class="r" style="--d:2;font-size:42px;font-weight:600">kilometer. Det er 1,2 ganger rundt jorda.</p></section>
+
+<style>#s3{background:var(--night)}#s3 .num{font-size:220px;margin:18px 0 10px}#ev{position:absolute;left:80px;bottom:70px;width:660px}
+#ev path{transform-origin:center bottom;transform-box:fill-box}.js #ev path{transform:scaleY(0)}.js .on #ev path{transform:none;transition:transform .5s cubic-bezier(.2,.9,.3,1.5);transition-delay:calc(var(--i)*24ms + 1.3s)}</style>
+<section class="s" id="s3" data-n="Høydemeter" data-data="Sum av høydemeter." data-pic="Ingen. Kan byttes mot et fjellbilde.">
+<svg class="art" viewBox="0 0 1600 900" aria-hidden="true"><path d="M700 900 960 560 1040 620 1240 170 1400 420 1470 350 1640 600V900Z" fill="var(--p)"/><path d="M1240 170 1400 420 1470 350 1640 600V900H1230L1300 620 1236 420Z" fill="#014a46"/><path d="M1240 170 1192 278 1218 296 1240 268 1264 300 1294 254Z" fill="#fff"/>
+<path id="climb" d="M740 880C900 850 1240 880 1260 800S980 740 1020 670 1290 650 1280 580 1120 530 1150 460 1270 420 1255 350 1220 250 1240 170" fill="none" stroke="#d3ebe5" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="1"/><circle id="dot" r="17" fill="var(--s)" stroke="#fff" stroke-width="7" cx="1240" cy="170"/></svg>
+<h2 class="r">Og så gikk det oppover</h2><div class="big num r" style="--d:1" data-c="612400">612 400</div>
+<p class="r" style="--d:2;font-size:38px;font-weight:600;width:640px">høydemeter. Som 69 turer opp Mount Everest, fra havet.</p><svg id="ev" viewBox="0 0 345 78" aria-hidden="true"></svg></section>
+
+<style>#s4{background:#fff}#prof text{font:600 28px Barlow,sans-serif}.js #reveal{transform:scaleX(0)}.js .on #reveal{transform:none;transition:transform 2.6s cubic-bezier(.4,0,.2,1) .6s}</style>
+<section class="s ink2" id="s4" data-ink data-n="Måneder" data-data="Distanse per måned." data-pic="Ingen.">
+<svg id="prof" class="art" viewBox="0 0 1600 900" role="img" aria-label="Kilometer per måned, lavest i januar og høyest i juni"></svg>
+<h2 class="r" style="width:560px">Året som etappeprofil</h2><p class="r" style="--d:1;width:470px;margin-top:20px">Juni var kongeetappen. Januar var ren transport.</p></section>
+
+<style>#s5{background:var(--p)}#clock{position:absolute;right:50px;top:110px;width:890px}
+.js #clock .b{stroke-dashoffset:1}.js .on #clock .b{stroke-dashoffset:0;transition:stroke-dashoffset .7s cubic-bezier(.2,.9,.3,1);transition-delay:calc(var(--i)*55ms + .6s)}
+#hand{transform-origin:180px 180px}.on #hand{animation:hand 2.2s cubic-bezier(.3,.7,.2,1)}@keyframes hand{from{transform:rotate(-270deg)}}</style>
+<section class="s" id="s5" data-n="Klokka" data-data="Lokalt starttidspunkt for hver tur." data-pic="Ingen.">
+<svg id="clock" viewBox="0 78 304 238" role="img" aria-label="Starttidspunkt fordelt på døgnet, flest mellom 17 og 19"></svg>
+<h2 class="r" style="width:620px">Når arbeidsdagen er slutt, ruller vi</h2><div class="big r" style="--d:2;font-size:260px;margin-top:60px" data-c="31" data-u=" %">31 %</div><p class="r" style="--d:3;font-size:38px;font-weight:600">av turene startet mellom kl. 17 og 19.</p></section>
+
+<style>#s6{background:var(--pale)}#race{position:absolute!important;left:80px;right:80px;top:212px;display:grid;gap:14px}
+.lane{display:grid;grid-template-columns:250px 1fr;align-items:end;height:114px;border-bottom:4px solid var(--night)}.lane h3{font-size:56px;padding-bottom:12px}
+.run{position:relative;height:110px}.run i{position:absolute;left:0;bottom:0;height:14px;width:var(--w);background:var(--p)}.run div{position:absolute;bottom:-1px;left:var(--w);display:flex;align-items:flex-end;gap:22px;transform:translateX(-120px)}
+.run svg{width:142px;height:107px;overflow:visible}.run b{font:800 66px/1 "Barlow Condensed",sans-serif;padding-bottom:16px;white-space:nowrap}.lane:first-child b{font-size:84px}.lane:first-child i{background:var(--s)}
+.js .run i{width:0}.js .run div{left:120px}.js .on .run i{width:var(--w)}.js .on .run div{left:var(--w)}.js .on .run *{transition:width 3.4s cubic-bezier(.3,.1,.2,1) .6s,left 3.4s cubic-bezier(.3,.1,.2,1) .6s}</style>
+<section class="s ink2" id="s6" data-ink data-n="Toppliste: lengst" data-data="Sum av distanse per medlem, topp 5." data-pic="Kan ha portrett ved navnet."><h2 class="r">Hvem syklet mest?</h2><div id="race"></div></section>
+
+<style>#s7{background:var(--night)}#gauge{position:absolute;left:70px;top:210px;width:640px}#needle{transform-origin:200px 200px;transform:rotate(var(--a))}
+.on #needle{animation:needle 2.4s cubic-bezier(.3,1.3,.4,1) .5s backwards}@keyframes needle{from{transform:rotate(-120deg)}}
+.list{list-style:none;margin:0;padding:0}.list li{display:flex;align-items:baseline;gap:26px;border-top:3px solid #ffffff3d;padding:13px 0;font:800 62px/1.1 "Barlow Condensed",sans-serif}.list li b{margin-left:auto;font-weight:800}.list li span{opacity:.65;width:.8em}.list small{font:500 28px Barlow,sans-serif}
+#fast{position:absolute!important;left:830px;right:80px;top:240px}#fast li:first-child{font-size:104px;border:0}</style>
+<section class="s" id="s7" data-n="Toppliste: raskest" data-data="Snittfart per medlem, bare turer over 30 km, så korte spurter ikke teller." data-pic="Ingen.">
+<h2 class="r">Hvem syklet raskest?</h2><svg id="gauge" viewBox="0 0 400 400" role="img" aria-label="Speedometer som viser 33,4 km/t"></svg><ol class="list" id="fast"></ol>
+<p class="r" style="--d:6;position:absolute;left:830px;bottom:56px;font-size:28px">Snittfart på turer over 30 km. Klubben samlet: 25,2 km/t.</p></section>
+
+<style>#s8{background:var(--pale)}.js .pk{transform:translateY(560px)}.js .on .pk{transform:none;transition:transform 1s cubic-bezier(.2,.9,.3,1.08);transition-delay:calc(var(--i)*.35s + .5s)}#s8 text{font-family:"Barlow Condensed",sans-serif;font-weight:800;text-anchor:middle}</style>
+<section class="s ink2" id="s8" data-ink data-n="Toppliste: klatring" data-data="Sum av høydemeter per medlem, topp 5." data-pic="Ingen."><svg class="art" id="peaks" viewBox="0 0 1600 900" role="img" aria-label="Topp 5 høydemeter"></svg><h2 class="r">Hvem klatret mest?</h2></section>
+
+<style>#s9{background:var(--p)}#bibs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;height:530px;margin-top:36px}#bibs button{padding:0;border:0;background:none;perspective:1400px}
+.in{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.9,.3,1.2)}[aria-pressed=true] .in{transform:rotateY(180deg)}
+.in>span{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;padding:36px 26px;color:var(--night);background:radial-gradient(circle at 34px 34px,var(--s) 10px,transparent 11px),radial-gradient(circle at calc(100% - 34px) 34px,var(--s) 10px,transparent 11px),#fff}
+.in>.bk{transform:rotateY(180deg);background:var(--night);color:#fff;align-items:stretch;gap:0}.no{font-size:230px;color:var(--p)}.in h3{font-size:58px}.bk h3{font-size:46px;margin-bottom:24px;text-align:left}.bk .list li{font-size:48px;gap:14px}.bk .list li:first-child{font-size:58px}</style>
+<section class="s" id="s9" data-n="Flere topplister" data-data="Antall turer, starttid, lengste enkelttur og toppfart per medlem, topp 3." data-pic="Ingen."><h2 class="r">Fire priser til</h2><div id="bibs" class="r" style="--d:1"></div><p class="r" style="--d:2;margin-top:24px;font-weight:600">Klikk på et startnummer, eller trykk mellomrom.</p></section>
+
+<style>#s10{background:var(--night)}#q{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:90px}#q button{border:0;border-radius:20px;background:var(--p);height:290px;font:800 150px/1 "Barlow Condensed",sans-serif}
+#q .no2{opacity:.35}#q .yes{background:#fff;color:var(--night);animation:pop .5s}@keyframes pop{40%{transform:scale(1.07) rotate(-1.5deg)}}#ans{margin-top:50px;font-size:44px;font-weight:600}
+.kon{position:absolute!important;top:50%;left:50%;width:22px;height:22px;border-radius:50%;animation:kon 1.6s ease-out forwards}@keyframes kon{to{transform:translate(var(--x),var(--y));opacity:0}}</style>
+<section class="s" id="s10" data-n="Kudosquiz" data-data="Sum av kudos." data-pic="Ingen."><h2 class="r" style="width:1100px">Hvor mange kudos fikk turene våre?</h2><div id="q" class="r" style="--d:1"></div><p id="ans" role="status">Rekk opp hånda, og klikk på svaret.</p></section>
+
+<style>#s11{background:#fff}#s11 h3{font-size:46px}#kb{position:absolute!important;left:80px;top:230px;width:440px}#kb .row{display:grid;grid-template-columns:172px 1fr;align-items:center;font-size:27px;font-weight:500;margin-top:14px}
+#kb .bar{display:flex;align-items:center;gap:12px;font:800 46px/1 "Barlow Condensed",sans-serif}#kb .bar i{height:44px;width:var(--w);background:var(--p)}.js #kb .bar i{transform:scaleX(0);transform-origin:0}.js .on #kb .bar i{transform:none;transition:transform .9s cubic-bezier(.2,.9,.3,1) calc(var(--i)*.15s + .8s)}
+#net{position:absolute;left:540px;top:215px;width:600px;overflow:visible}#net text{font:600 27px Barlow,sans-serif}.js #net path{stroke-dashoffset:1}.js .on #net path{stroke-dashoffset:0;transition:stroke-dashoffset 1.1s ease calc(var(--i)*.12s + 1s)}
+#kl{position:absolute!important;right:80px;top:230px;width:350px}#kl .list li{border-color:#03211f33;font-size:46px;padding:7px 0}#kl h3{margin-bottom:10px}#kl h3+ol+h3{margin-top:36px}</style>
+<section class="s ink2" id="s11" data-ink data-n="Kudosanalyse" data-data="Antall kudos per tur, og hvem som ga dem." data-pic="Ingen.">
+<h2 class="r">Lange turer gir mest kjærlighet</h2>
+<div id="kb"><h3 class="r">Kudos per tur</h3><div id="kbr"></div><p class="r" style="--d:5;margin-top:26px;font-size:28px">Snittet er 13 per tur. Turer over 100 km får tre ganger så mange.</p></div>
+<svg id="net" viewBox="0 0 600 600" role="img" aria-label="Nett over hvem som gir hverandre mest kudos. Marte og Sunniva har sterkest bånd."></svg>
+<div id="kl"><h3 class="r">Fikk flest</h3><ol class="list" id="kf"></ol><h3 class="r" style="--d:4">Ga flest</h3><ol class="list" id="kg"></ol></div></section>
+
+<style>#s12{background:var(--deep)}#foto{position:absolute!important;left:90px;top:130px;width:760px;background:#fff;padding:22px 22px 12px;color:var(--night);transform:rotate(-3deg)}
+.js #foto{opacity:0;transform:translateY(-70%) rotate(16deg)}.js .on #foto{opacity:1;transform:rotate(-3deg);transition:all .9s cubic-bezier(.2,.9,.3,1.1) .5s}.pic{aspect-ratio:4/3;overflow:hidden}.pic>*{width:100%;height:100%;object-fit:cover}
+#foto label{display:block;padding:12px 0;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:5px}#fil{position:absolute;opacity:0;width:1px;height:1px}#foto:focus-within{outline:5px solid #fff}
+#tx{margin-left:870px}#tx dl{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:0}.js #rute{stroke-dashoffset:1}.js .on #rute{stroke-dashoffset:0;transition:stroke-dashoffset 2.4s ease 1.2s}dd{margin:0;white-space:nowrap}dl div{display:flex;flex-direction:column-reverse}dt{font-weight:500}</style>
+<section class="s" id="s12" data-n="Langturen" data-data="Dato, distanse, høydemeter og deltakere på én fellestur. Kan skrives inn manuelt." data-pic="Ett bilde fra turen, liggende 4:3.">
+<div id="foto"><div class="pic"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-label="Plassholder for bilde"><path fill="#d3ebe5" d="M0 0h400v300H0z"/><circle cx="300" cy="80" r="30" fill="#fff"/><path d="M0 190 90 90 150 150 230 60 320 160 400 110V300H0Z" fill="#8fc4bb"/><path d="M0 210H400V300H0Z" fill="#4e9a92"/><path d="M0 225C60 205 110 240 170 228 230 215 340 205 400 215V300H0Z" fill="#016C66"/><path d="M130 300C180 268 130 250 185 236S262 226 250 214L264 214C282 230 220 236 212 250S270 272 256 300Z" fill="#03211f"/></svg></div><label>Prøv et eget bilde<input id="fil" type="file" accept="image/*"></label></div>
+<div id="tx"><h2 class="r">Dagen ingen glemmer</h2><p class="r" style="--d:1;margin-top:24px;font-weight:600">Lengste fellestur, lørdag 13. juni</p>
+<svg viewBox="0 0 350 80" style="width:100%;margin:30px 0" aria-hidden="true"><path id="rute" pathLength="1" stroke-dasharray="1" d="M8 64C40 66 40 22 75 26S110 64 145 54 160 10 200 14 230 58 265 50 300 14 342 16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+<dl class="r" style="--d:2"><div><dt>kilometer</dt><dd class="big" style="font-size:130px">214</dd></div><div><dt>høydemeter</dt><dd class="big" style="font-size:130px">2 870</dd></div></dl><p class="r" style="--d:3;margin-top:24px;font-weight:600">Ni dro ut, og ni kom hjem samlet.</p></div></section>
+
+<style>#s13{background:var(--p)}#s13 dl{display:flex;justify-content:space-between;margin:34px 0 0}#s13 dd{font-size:120px}</style>
+<section class="s" id="s13" data-n="Feltet" data-data="Antall medlemmer, kilometer, høydemeter, turer og timer." data-pic="Kan ha et gruppebilde bak feltet.">
+<svg class="art" viewBox="0 0 1600 900" aria-hidden="true"><path d="M0 600C250 500 420 600 700 540S1300 480 1600 560V900H0Z" fill="#014a46"/><path d="M0 780H1600V900H0Z" fill="#03211f"/><g id="pel"></g></svg>
+<h2 class="r" style="font-size:150px">42 ryttere. Ett felt.</h2><dl class="r" style="--d:1"><div><dt>kilometer</dt><dd class="big">48 620</dd></div><div><dt>høydemeter</dt><dd class="big">612 400</dd></div><div><dt>turer</dt><dd class="big">1 846</dd></div><div><dt>timer i setet</dt><dd class="big">1 930</dd></div></dl></section>
+</div></div>
+
+<style>#ctl{display:flex;align-items:center;gap:10px;padding:12px 16px}#ctl button{height:44px;padding:0 18px;border-radius:22px;border:2px solid #fff;background:none;font-weight:600}#ctl #next{background:#fff;color:var(--night)}#ctl p{margin-left:auto}
+#note{padding:20px 16px 48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px;max-width:1240px}#note h3{font-size:30px;margin-bottom:8px}#note p{color:#d3ebe5}
+@media(max-width:600px){#ctl p{display:none}}</style>
+<div id="ctl"><button id="prev">Tilbake</button><button id="next">Neste</button><button id="full">Fullskjerm</button><p id="pos"></p></div>
+<div id="note"><div><h3>Designutkast for storskjerm</h3><p>Alle tall, navn og datoer er oppdiktede eksempler. Bla med piltastene, en presentasjonsklikker eller et klikk på bildet.</p></div><div aria-live="polite"><h3 id="nn"></h3><p id="nd"></p><p id="np"></p></div></div>
+<script>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.documentElement.classList.add('js');
+const nf=(n,d=0)=>n.toLocaleString('nb-NO',{minimumFractionDigits:d,maximumFractionDigits:d});
+/* ---------- Eksempeldata: byttes med ekte tall ---------- */
+const KM=[['Sunniva',4120],['Eirik',3870],['Ingrid',3540],['Jonas',3210],['Marte',2980]];
+const FART=[['Jonas',33.4],['Håkon',32.8],['Sunniva',31.9],['Eirik',31.2],['Marte',30.6]],SNITT=25.2;
+const HM=[['Ingrid',48200],['Sunniva',44900],['Eirik',39700],['Marte',35100],['Håkon',31600]];
+const PRIS=[[7,'Flest turer',[['Eirik','172'],['Ingrid','148'],['Jonas','139']]],[23,'Morgenfuglen',[['Jonas','34'],['Marte','27'],['Nora','19']],'turer før kl. 7'],[41,'Lengste solotur',[['Sunniva','231'],['Håkon','208'],['Eirik','196']],'kilometer'],[12,'Høyest toppfart',[['Håkon','74,2'],['Jonas','71,7'],['Ingrid','69,3']],'km/t']];
+const MND=[1180,1460,2650,4380,6240,7310,6120,6890,5430,3520,2050,1390];
+const TIME=[0,0,0,0,1,2,5,5,4,7,9,6,4,3,3,4,8,16,15,5,2,1,0,0];
+const KUDOS=23400,KLASSE=[['Under 30 km',8],['30–60 km',13],['60–100 km',20],['Over 100 km',39]];
+const FIKK=[['Sunniva',2140],['Ingrid',1980],['Jonas',1760]],GA=[['Marte',1890],['Eirik',1610],['Nora',1420]];
+const NETT=['Sunniva','Eirik','Nora','Jonas','Live','Marte','Håkon','Ingrid'],BAND=[[0,5,212],[0,7,168],[1,3,151],[5,7,140],[2,3,122],[1,6,108],[2,5,97],[4,7,84],[0,1,80],[3,6,72],[4,5,60],[2,6,48]];
+/* ---------- Rytter ---------- */
+const rider=(j,f='#03211f')=>{const w=x=>`<g class="wh" data-x="${x}"><circle cx="${x}" cy="110" r="27" fill="none" stroke="${f}" stroke-width="5"/>${[0,60,120].map(a=>`<path d="M${x-25} 110h50" stroke="${f}" stroke-width="1.3" transform="rotate(${a} ${x} 110)"/>`).join('')}</g>`;
+return `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="l2" stroke="#7d5540" stroke-width="10"/>${w(42)}${w(152)}<path d="M42 110 90 112 134 72 80 68ZM80 68 90 112M78 60 80 68M68 59h20M132 62 137 76 152 110M132 62 146 62Q156 66 146 76" stroke="#fff" stroke-width="5"/><circle cx="90" cy="112" r="8" stroke="${f}" stroke-width="4"/><path class="l1" stroke="#e9b08d" stroke-width="10"/><path class="sh" stroke="${f}" stroke-width="13"/><path d="M79 54 114 31" stroke="${j}" stroke-width="21"/><path d="M92 36 104 52" stroke="var(--s)" stroke-width="6" stroke-linecap="butt"/><path d="M116 33 128 52 146 63" stroke="#e9b08d" stroke-width="8"/><path d="M116 33 124 46" stroke="${j}" stroke-width="12"/><circle cx="131" cy="17" r="9" fill="#e9b08d"/><path d="M118 14Q122 1 135 3 146 6 145 14Z" fill="#fff" stroke="${f}" stroke-width="2"/></g>`};
+const pedal=(g,t)=>{const leg=a=>{const x=90+10*Math.cos(a),y=112+10*Math.sin(a),dx=x-78,dy=y-58,k=Math.atan2(dy,dx)-Math.acos(Math.min(1,Math.hypot(dx,dy)/68));return[78+34*Math.cos(k),58+34*Math.sin(k),x,y]};
+const a=leg(t),b=leg(t+Math.PI),q=(c,d)=>g.querySelector(c).setAttribute('d',d);q('.l1',`M78 58 ${a[0]} ${a[1]} ${a[2]} ${a[3]}h7`);q('.l2',`M78 58 ${b[0]} ${b[1]} ${b[2]} ${b[3]}h7`);q('.sh',`M78 58 ${78+(a[0]-78)*.6} ${58+(a[1]-58)*.6}`);
+g.querySelectorAll('.wh').forEach(w=>w.setAttribute('transform',`rotate(${t*110%360} ${w.dataset.x} 110)`))};
+/* ---------- Sidene ---------- */
+$('#spokes').innerHTML=Array.from({length:24},(_,i)=>`<path d="M200 200 200 32" stroke="#fff" stroke-width="2" transform="rotate(${i*15} 200 200)"/>`).join('')+'<circle cx="200" cy="200" r="20" fill="#03211f"/><path d="M193 30h14v30h-14z" fill="#fff"/><path d="M193 38h14v14h-14z" fill="var(--s)"/>';
+const hero=$('#hero');hero.innerHTML=rider('var(--p)');
+$('#h1').innerHTML=[0,1600].map(x=>`<path d="M${x} 760V620C${x+200} 520 ${x+420} 560 ${x+640} 620S${x+1180} 480 ${x+1330} 530 ${x+1480} 680 ${x+1600} 620V760Z"/>`).join('');
+$('#h2').innerHTML=[0,1600].map(x=>`<path d="M${x} 750V680C${x+260} 620 ${x+500} 720 ${x+800} 670S${x+1340} 740 ${x+1600} 680V750Z"/>`).join('');
+$('#dash').innerHTML=Array.from({length:10},(_,i)=>`<rect x="${i*200}" y="816" width="110" height="10"/>`).join('');
+let gi=0;$('#odo').innerHTML=[...'48 620'].map(c=>c===' '?'<b class="g"></b>':`<b style="--v:${+c+10};--i:${gi++}">${Array.from({length:20},(_,k)=>`<span>${k%10}</span>`).join('')}</b>`).join('');
+$('#ev').innerHTML=Array.from({length:69},(_,i)=>{const x=i%23*15,y=Math.floor(i/23)*26;return`<path style="--i:${i}" d="M${x} ${y+22} ${x+7} ${y+3} ${x+14} ${y+22}Z" fill="${i%2?'#fff':'#8fc4bb'}"/>`}).join('');
+const mn=['jan','feb','mar','apr','mai','jun','jul','aug','sep','okt','nov','des'],P=MND.map((v,i)=>[80+i*131,790-v/7310*560]);let d=`M-10 ${P[0][1]+14}L${P[0]}`;P.slice(1).forEach((p,i)=>{const o=P[i],m=(o[0]+p[0])/2;d+=`C${m} ${o[1]} ${m} ${p[1]} ${p[0]} ${p[1]}`});d+=`L1610 ${P[11][1]+10}`;
+$('#prof').innerHTML=`<defs><clipPath id="cp"><rect id="reveal" x="-10" width="1620" height="900"/></clipPath></defs><g clip-path="url(#cp)"><path d="${d}V900H-10Z" fill="var(--p)"/><path d="${d}" fill="none" stroke="#03211f" stroke-width="12"/>${P.map((p,i)=>`<path d="M${p[0]} ${p[1]+14}V805" stroke="#fff" opacity=".3" stroke-width="2"/><text x="${p[0]}" y="${p[1]-28}" text-anchor="middle" style="font:800 ${i===5?64:36}px 'Barlow Condensed',sans-serif" fill="#03211f">${nf(MND[i])}</text>`).join('')}<circle cx="${P[5][0]}" cy="${P[5][1]}" r="15" fill="var(--s)" stroke="#fff" stroke-width="6"/></g>${P.map((p,i)=>`<text x="${p[0]}" y="845" text-anchor="middle" fill="#fff">${mn[i]}</text>`).join('')}`;
+$('#clock').innerHTML=TIME.map((v,i)=>{const a=(i+.5)*15*Math.PI/180,p=r=>180+r*Math.sin(a),q=r=>180-r*Math.cos(a),R=60+v*5.6;return v?`<line class="b" style="--i:${i}" pathLength="1" stroke-dasharray="1" x1="${p(58)}" y1="${q(58)}" x2="${p(R)}" y2="${q(R)}" stroke="${v>14?'#fff':'#8fc4bb'}" stroke-width="13"/>`:`<circle cx="${p(60)}" cy="${q(60)}" r="2" fill="#8fc4bb"/>`}).join('')+`<circle cx="180" cy="180" r="49" fill="#fff"/><g id="hand"><path d="M180 180H143" stroke="var(--s)" stroke-width="6" stroke-linecap="round"/></g><circle cx="180" cy="180" r="7" fill="#03211f"/>`+[['00',180,100],['06',290,185],['12',180,298],['18',13,185]].map(([t,x,y])=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">${t}</text>`).join('');
+$('#race').innerHTML=KM.map(([n,v],i)=>`<div class="lane"><h3>${n}</h3><div class="run" style="--w:${v/KM[0][1]*72}%"><i></i><div><svg viewBox="0 0 185 140" aria-hidden="true">${rider(i?'var(--p)':'#fff')}</svg><b>${nf(v)} km</b></div></div></div>`).join('');
+const li=(a,f=x=>x,b=0)=>a.map(([n,v],i)=>`<li class="r" style="--d:${b+i}"><span>${i+1}</span>${n}<b>${f(v)}</b></li>`).join('');
+$('#fast').innerHTML=li(FART,v=>nf(v,1)+' <small>km/t</small>',2);
+const ga=v=>-120+v/40*240,pt=(v,r)=>{const a=ga(v)*Math.PI/180;return[200+r*Math.sin(a),200-r*Math.cos(a)]};
+$('#gauge').innerHTML=`<circle cx="200" cy="200" r="196" fill="var(--p)"/><circle cx="200" cy="200" r="180" fill="#fff"/>${Array.from({length:41},(_,v)=>{const a=pt(v,172),b=pt(v,v%5?162:150);return`<path d="M${a} ${b}" stroke="#03211f" stroke-width="${v%5?1.5:4}"/>`+(v%10?'':`<text x="${pt(v,128)[0]}" y="${pt(v,128)[1]+9}" text-anchor="middle" fill="#03211f" style="font:800 28px 'Barlow Condensed',sans-serif">${v}</text>`)}).join('')}<path d="M${pt(SNITT,178)} ${pt(SNITT,146)}" stroke="var(--p)" stroke-width="7"/><g id="needle" style="--a:${ga(FART[0][1])}deg"><path d="M193 220 198 58h4L207 220Z" fill="var(--s)"/></g><circle cx="200" cy="200" r="15" fill="#03211f"/><text x="200" y="290" text-anchor="middle" fill="#03211f" style="font:800 58px 'Barlow Condensed',sans-serif">${nf(FART[0][1],1)}</text><text x="200" y="314" text-anchor="middle" fill="#03211f" style="font:600 17px Barlow,sans-serif">km/t</text>`;
+$('#peaks').innerHTML=[3,4,1,2,0].map(k=>{const [n,v]=HM[k],x=[800,480,1120,190,1410][k],y=760-v/HM[0][1]*385,h=760-y,w=.46*h+40;return`<g class="pk" style="--i:${4-k}"><path d="M${x-w} 770 ${x} ${y} ${x+w} 770Z" fill="${k?'#4e9a92':'var(--p)'}"/><path d="M${x} ${y} ${x+w} 770H${x+w*.25}L${x+w*.12} ${y+h*.5}Z" fill="${k?'#37847c':'#014a46'}"/><path d="M${x} ${y} ${x-w*.2} ${y+h*.2} ${x-w*.07} ${y+h*.17} ${x+w*.03} ${y+h*.23} ${x+w*.2} ${y+h*.2}Z" fill="#fff"/>${k?'':`<path d="M${x} ${y+4}V${y-74}" stroke="#03211f" stroke-width="6"/><path d="M${x+3} ${y-74}l62 20-62 20z" fill="var(--s)"/>`}<text x="${x}" y="${y-(k?22:94)}" font-size="${k?58:88}" fill="#03211f">${nf(v)}</text></g>`}).join('')+'<path d="M0 764H1600V900H0Z" fill="#03211f"/>'+HM.map(([n],k)=>`<text x="${[800,480,1120,190,1410][k]}" y="844" font-size="${k?56:76}" fill="#fff">${k+1}. ${n}</text>`).join('');
+$('#bibs').innerHTML=PRIS.map(([n,t,l,u])=>`<button aria-pressed="false" aria-label="${t}, vis topp tre"><span class="in"><span><b class="big no">${n}</b><h3>${t}</h3></span><span class="bk"><h3>${t}</h3><span class="list">${l.map(([a,b],i)=>`<li><span>${i+1}</span>${a}<b>${b}</b></li>`).join('')}</span><span style="margin-top:18px;text-align:left;font-size:26px">${u||'turer i år'}</span></span></span></button>`).join('');
+const flip=b=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);b.setAttribute('aria-label',v?b.querySelector('.bk').innerText:b.querySelector('h3').textContent+', vis topp tre')};
+$('#bibs').onclick=e=>{const b=e.target.closest('button');if(b)flip(b)};
+$('#q').innerHTML=[4200,11900,KUDOS].map(n=>`<button data-v="${n}">${nf(n)}</button>`).join('');
+const svar=b=>{const ok=+b.dataset.v===KUDOS;$$('#q button').forEach(x=>x.className=+x.dataset.v===KUDOS?'yes':'no2');$('#ans').textContent=(ok?'Helt riktig! ':'Nesten. ')+nf(KUDOS)+' kudos på ett år.';
+if(ok&&!still)for(let i=0;i<60;i++){const k=document.createElement('i');k.className='kon';k.style.cssText=`--x:${Math.random()*1500-750}px;--y:${Math.random()*860-430}px;background:${['#8fc4bb','#fff','#A54F16'][i%3]}`;$('#s10').append(k);setTimeout(()=>k.remove(),1700)}};
+$('#q').onclick=e=>{const b=e.target.closest('button');if(b)svar(b)};
+$('#kbr').innerHTML=KLASSE.map(([n,v],i)=>`<div class="row"><span>${n}</span><span class="bar" style="--w:${v/39*70}%;--i:${i}"><i></i>${v}</span></div>`).join('');
+const N=NETT.map((n,i)=>{const a=i/8*2*Math.PI;return[300+205*Math.sin(a),300-205*Math.cos(a),a]});
+$('#net').innerHTML=[...BAND].reverse().map(([a,b,v],i)=>`<path style="--i:${i}" pathLength="1" stroke-dasharray="1" d="M${N[a][0]} ${N[a][1]}Q300 300 ${N[b][0]} ${N[b][1]}" fill="none" stroke="${v===212?'var(--s)':'#016C66'}" stroke-opacity="${v===212?1:.55}" stroke-width="${v/11}" stroke-linecap="round"/>`).join('')+N.map(([x,y,a],i)=>`<circle cx="${x}" cy="${y}" r="17" fill="#03211f"/><text x="${300+245*Math.sin(a)}" y="${309-240*Math.cos(a)}" text-anchor="${Math.abs(Math.sin(a))<.1?'middle':Math.sin(a)>0?'start':'end'}" fill="#03211f">${NETT[i]}</text>`).join('')+`<text x="300" y="608" text-anchor="middle" fill="#03211f">Sterkeste bånd: Marte og Sunniva</text>`;
+$('#kf').innerHTML=li(FIKK,v=>nf(v),1);$('#kg').innerHTML=li(GA,v=>nf(v),5);
+$('#fil').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image;i.alt='Valgt bilde';i.src=URL.createObjectURL(f);$('#foto .pic').replaceChildren(i)};
+const pel=$('#pel'),J=['#d3ebe5','#fff','#8fc4bb'];pel.innerHTML=[...Array.from({length:7},(_,i)=>[40+i*220,560,1.15]),...Array.from({length:6},(_,i)=>[90+i*245,600,1.45]),...Array.from({length:5},(_,i)=>[40+i*310,632,1.75])].map(([x,y,k],i)=>`<g data-x="${x}" data-y="${y}" data-k="${k}" transform="translate(${x} ${y}) scale(${k})">${rider(J[i%3],'#021513')}</g>`).join('');
+const R=[...pel.children],lanes=$$('.run svg');[hero,...R,...lanes].forEach((g,i)=>pedal(g,i*.9));
+/* ---------- Animasjon, bare for aktiv side ---------- */
+const S=$$('.s');let cur=-1,t0=0;const climb=$('#climb'),dot=$('#dot'),L=climb.getTotalLength();
+const frame=now=>{const t=(now-t0)/1000;
+if(cur===1){pedal(hero,t*6.5);$('#h1').setAttribute('transform',`translate(${-(t*40%1600)})`);$('#h2').setAttribute('transform',`translate(${-(t*140%1600)})`);$('#dash').setAttribute('transform',`translate(${-(t*620%200)})`)}
+if(cur===2){const k=Math.min(1,Math.max(0,t-.6)/3.4),e=1-(1-k)**2,p=climb.getPointAtLength(L*e);climb.setAttribute('stroke-dashoffset',1-e);dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y)}
+if(cur===5)lanes.forEach((g,i)=>pedal(g,Math.min(t,4)*8+i));
+if(cur===12)R.forEach((g,i)=>{pedal(g,t*(6+i%3*.5)+i);const q=Math.max(0,1-t/2)**3*-1700;g.setAttribute('transform',`translate(${+g.dataset.x+q+Math.sin(t*.7+i*1.7)*22} ${+g.dataset.y+Math.sin(t*3+i)*2}) scale(${g.dataset.k})`)});
+requestAnimationFrame(frame)};
+const count=el=>{const n=+el.dataset.c,u=el.dataset.u||'',s=performance.now(),me=cur,f=q=>{const k=Math.min(1,Math.max(0,q-s-400)/2000);el.textContent=nf(Math.round(n*(k===1||me!==cur?1:1-(1-k)**4)))+u;if(k<1&&me===cur)requestAnimationFrame(f)};requestAnimationFrame(f)};
+/* ---------- Navigasjon ---------- */
+$('#bars').innerHTML=S.map(()=>'<i></i>').join('');const B=$$('#bars i');
+const go=i=>{i=Math.max(0,Math.min(S.length-1,i));if(i===cur)return;const old=cur;cur=i;t0=performance.now();
+S.forEach((s,k)=>{s.classList.toggle('on',k===i);s.classList.toggle('off',k===old);s.inert=k!==i});B.forEach((b,k)=>b.classList.toggle('f',k<=i));if(old>=0)$('#st').classList.add('go');
+if(i===8)$$('#bibs [aria-pressed=true]').forEach(flip);if(i===9){$$('#q button').forEach(b=>b.className='');$('#ans').textContent='Rekk opp hånda, og klikk på svaret.'}
+const D=S[i].dataset;$('#st').classList.toggle('ink','ink'in D);$('#pos').textContent=`${i+1} av ${S.length}: ${D.n}`;$('#nn').textContent=D.n;$('#nd').textContent='Data: '+D.data;$('#np').textContent='Bilde: '+D.pic;$('#prev').disabled=!i;$('#prev').style.opacity=i?1:.4;$('#next').textContent=i===S.length-1?'Se på nytt':'Neste';
+if(!still)S[i].querySelectorAll('[data-c]').forEach(count)};
+const next=()=>go(cur===S.length-1?0:cur+1);$('#next').onclick=next;$('#prev').onclick=()=>go(cur-1);
+$('#box').onclick=e=>{if(!e.target.closest('button,label,input'))next()};
+addEventListener('keydown',e=>{const k=e.key;if(e.target.matches('input'))return;if(k==='ArrowRight'||k==='PageDown'){e.preventDefault();go(cur+1)}else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(cur-1)}
+else if(k===' '&&!e.target.matches('button')){e.preventDefault();const b=cur===8&&$('#bibs [aria-pressed=false]');if(b)flip(b);else if(cur===9&&!$('#q .yes'))svar($('#q button:last-child'));else go(cur+1)}});
+$('#full').onclick=()=>{const no=()=>{$('#pos').textContent='Fullskjerm er ikke tilgjengelig her. Bruk nettleserens egen.'};try{$('#box').requestFullscreen().then(()=>$('#box').focus(),no)}catch{no()}};
+const fit=()=>{const b=$('#box'),k=Math.min(b.clientWidth/1600,b.clientHeight/900);$('#st').style.transform=`translate(${(b.clientWidth-1600*k)/2}px,${(b.clientHeight-900*k)/2}px) scale(${k})`};
+const ro=new ResizeObserver(fit);ro.observe($('#box'));fit();go(0);if(!still)requestAnimationFrame(frame);
+}</script></body></html>

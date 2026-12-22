@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+data/
+bilder/*
+!bilder/.gitkeep
+medlemmer.json
+referanse/statistikk/
+skjermbilder/
+node_modules/
+dist/
+*.tmp

@@ -1,0 +1,30 @@
+{
+  "klubb": "Kristianborg sykkelklubb",
+  "aar": 2026,
+  "periode": { "fra": "2026-01-01", "til": null },
+  "strava": { "api": "https://www.strava.com/api/v3", "oauth": "https://www.strava.com/oauth" },
+  "frost": { "api": "https://frost.met.no" },
+  "typer": ["Ride", "GravelRide", "MountainBikeRide", "EBikeRide", "EMountainBikeRide", "Velomobile", "Handcycle"],
+  "raskest": { "minKm": 30, "minTurer": 5, "utelatTyper": ["MountainBikeRide", "EBikeRide", "EMountainBikeRide"] },
+  "snitt": { "minTurer": 10 },
+  "watt": { "minTurer": 10, "maksWatt": 2000 },
+  "gps": { "maksToppfartKmt": 100, "flattToppfartKmt": 75, "flattHoydemeter": 100, "maksSnittfartKmt": 55 },
+  "dubletter": { "minutter": 10, "avvik": 0.1 },
+  "fellestur": { "minutter": 15, "meter": 500, "avvik": 0.15 },
+  "hamburgerKcal": 528,
+  "hjemsted": { "navn": "Bergen", "lat": 60.3913, "lng": 5.3221, "moh": 10, "radiusKm": 20 },
+  "vaer": {
+    "maksKmNedbor": 25,
+    "maksKmTempVind": 40,
+    "maksHoydeforskjell": 150,
+    "tur": { "drittNedborMm": 0.5, "drittTemp": 3, "drittVind": 10, "fintTemp": 12, "fintVind": 6 },
+    "dag": {
+      "fraTime": 7, "tilTime": 21, "minTimer": 12,
+      "drittNedborMm": 2, "drittTemp": 3, "drittVind": 10, "drittVindTimer": 3,
+      "fintMaksTemp": 12, "fintVind": 6
+    },
+    "rangering": { "fraMnd": 4, "tilMnd": 10, "minDagerUte": 20, "minDagerPerKlasse": 10 },
+    "klubb": { "regnMm": 1, "minDagerPerMnd": 3 },
+    "varselUkjentAndel": 0.2
+  }
+}

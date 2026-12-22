@@ -1,0 +1,25 @@
+{
+  "name": "kristianborg-wrapped",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "syntetisk": "node klubb.ts syntetisk",
+    "beregn": "node klubb.ts beregn",
+    "vis": "node klubb.ts vis",
+    "test": "vitest run",
+    "typer": "tsc --noEmit",
+    "skjermbilder": "node test/skjermbilder.ts",
+    "styring": "node test/styring.ts",
+    "flyt": "node test/flyt.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
