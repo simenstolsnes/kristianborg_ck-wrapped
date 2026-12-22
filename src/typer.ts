@@ -54,10 +54,20 @@ export interface Wrapped {
   };
   fellestur: { dato: string; km: number; hoydemeter: number; deltakere: string[] } | null;
   vaer: Vaerresultat | null;
+  /** Antall turer per kartrute. Aldri hele ruter, navn, datoer eller koordinater. */
+  varmekart: {
+    turer: number;
+    /** Turer utenfor områdene: [kolonne, rad, turer] i ruter på en halv grad. */
+    europa: number[][];
+    /** celler er par av avstand til forrige rute og antall turer. */
+    omraader: { id: string; turer: number; ryttere: number; maks: number; utsnitt: number[]; celler: number[] }[];
+  } | null;
 }
 export interface Fasthet { navn: string; indeks: number; drittSyklet: number; drittDager: number; fintSyklet: number; fintDager: number; dagerUte: number }
 export interface Vaerresultat {
   sted: string;
+  /** Hva som regnes som drittværsdag og finværsdag. */
+  grenser: Konfig['vaer']['dag'];
   klubb: { regn: number; tort: number; prosentFaerre: number; regndager: number; torreDager: number } | null;
   allvaer: Fasthet[]; finvaer: Fasthet[];
   kuriosa: { kaldest: Kuriosum; vaatest: Kuriosum; vindigst: Kuriosum } | null;

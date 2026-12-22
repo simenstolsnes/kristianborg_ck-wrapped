@@ -11,6 +11,7 @@
   "gps": { "maksToppfartKmt": 100, "flattToppfartKmt": 75, "flattHoydemeter": 100, "maksSnittfartKmt": 55 },
   "dubletter": { "minutter": 10, "avvik": 0.1 },
   "fellestur": { "minutter": 15, "meter": 500, "avvik": 0.15 },
+  "varmekart": { "skjulMeter": 500, "minRyttere": 1, "minTurer": 5, "maksOmraader": 5, "faste": ["bergen", "oslo", "kristiansand", "mallorca"] },
   "hamburgerKcal": 528,
   "hjemsted": { "navn": "Bergen", "lat": 60.3913, "lng": 5.3221, "moh": 10, "radiusKm": 20 },
   "vaer": {

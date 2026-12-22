@@ -1,11 +1,9 @@
 import type { Aktivitet, FrostRad, Konfig, Kudosgiver, Medlemmer, RaaMedlem, Stasjon } from './typer.ts';
 import { ELEMENT } from './vaer.ts';
 import { DOGN, TIME, oslo, osloTilUtc } from './tid.ts';
+import { tilfeldig } from './tilfeldig.ts';
+import { kodLinje } from './varmekart.ts';
 
-/** Forutsigbar tilfeldighet, så testdataene er like hver gang. */
-export function tilfeldig(fro: number) {
-  return () => { fro = (fro + 0x6D2B79F5) | 0; let t = Math.imul(fro ^ (fro >>> 15), 1 | fro); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-}
 // Navn, form (turer per dag i godvær), regnvilje, fart, klatreglede, watt, følgere, andel private
 const FOLK: [string, string, number, number, number, number, number, number | null, number][] = [
   ['SUNNIVA', 'Sunniva Testad', .62, .85, 28.5, 13, 212, 240, .02],
@@ -108,6 +106,12 @@ export function lagSyntetisk(konfig: Konfig, til: string) {
     }
   }
 
+  // Treningsleirer og turer andre steder.
+  const LEIR: [number[], string, string[], number][] = [[[39.72, 2.91], '2026-04-06', ['SUNNIVA', 'EIRIK', 'JONAS', 'HAAKON', 'MARTE'], 7], [[59.95, 10.7], '2026-05-14', ['INGRID', 'LIVE', 'JONAS'], 4], [[58.17, 7.96], '2026-07-13', ['KARI_N', 'NORA', 'OYVIND'], 5]];
+  for (const [sted, dag0, folk, dager] of LEIR) for (const p of folk) for (let i = 0; i < dager; i++) {
+    const f = FOLK.find(x => x[0] === p)!; legg(p, lag(f, new Date(Date.parse(dag0) + i * DOGN).toISOString().slice(0, 10), 10, Math.floor(60 * r()), Math.max(20, N(70, 20)), [sted[0] + N(0, .004), sted[1] + N(0, .006)]));
+  }
+
   // Særtilfellene beregningene må tåle.
   const F = (p: string) => FOLK.find(f => f[0] === p)!;
   for (const p of ['SUNNIVA', 'JONAS']) legg(p, lag(F(p), '2026-08-15', 7, 3, 242.4, [59.9, 10.7], { private: false })); // Uavgjort lengste tur.
@@ -119,6 +123,19 @@ export function lagSyntetisk(konfig: Konfig, til: string) {
   legg('HAAKON', lag(F('HAAKON'), '2026-02-10', 19, 0, 35, null, { map: { summary_polyline: '' }, total_elevation_gain: 0, name: 'Rulle merket som ute' }));
   legg('PETRA', lag(F('PETRA'), '2026-04-10', 17, 0, 35, null, { map: null, total_elevation_gain: 420, manual: true, name: 'Skrevet inn for hånd' }));
   legg('MARTE', lag(F('MARTE'), '2026-06-20', 17, 0, 9, hjemme(), { sport_type: 'Run', type: 'Run', name: 'Løpetur' }));
+
+  // Rutelinjer: hvert sted har noen faste runder, så de samme veiene brukes om igjen. Egen tilfeldighet, så resten av testdataene ikke endres.
+  const NAV = [[60.391, 5.35], [39.72, 2.91], [59.93, 10.7], [58.2, 7.96], [43.6, 3.9]], q = tilfeldig(77);
+  const runder = NAV.map(() => Array.from({ length: 14 }, () => {
+    const retning = q() * 6.28, stor = 3 + 9 * q() ** 1.3, n = 60; let hopp = 0;
+    return Array.from({ length: n + 1 }, (_, i) => { const v = i / n * 2 * Math.PI, f = Math.sin(v / 2); hopp = hopp * .8 + (q() - .5) * .9 * f; const x = stor * (1 - Math.cos(v)) * .8 + hopp, y = stor * .75 * Math.sin(v) + hopp; return [x * Math.cos(retning) - y * Math.sin(retning), x * Math.sin(retning) + y * Math.cos(retning)]; });
+  }));
+  for (const m of raa.values()) for (const a of m.aktiviteter) {
+    const s = a.start_latlng; if (a.map?.summary_polyline !== 'syntetisk') continue;
+    if (s?.length !== 2) { a.map.summary_polyline = a.trainer ? '' : 'x'; continue; }
+    const i = NAV.map((v, j) => [Math.hypot(v[0] - s[0], (v[1] - s[1]) / 2), j]).sort((x, y) => x[0] - y[0])[0][1], [la, lo] = NAV[i], kx = 111.32 * Math.cos(la * Math.PI / 180);
+    a.map.summary_polyline = kodLinje([[s[0], s[1]], ...runder[i][Math.floor(14 * q() ** 1.7)].map(([x, y]): [number, number] => [la + (y + (q() - .5) * .04) / 110.9, lo + (x + (q() - .5) * .04) / kx]), [s[0], s[1]]]);
+  }
 
   // Kudos: flere følgere, lengre turer og bilder gir flere.
   const givere: Kudosgiver[] = FOLK.map(f => { const n = f[1].split(' '); return { firstname: n.slice(0, -1).join(' '), lastname: n.at(-1)![0] + '.' }; });

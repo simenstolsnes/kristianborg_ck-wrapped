@@ -71,6 +71,11 @@ async function kjor() {
     });
     skriv(join(data, 'wrapped.json'), wrapped);
     skriv(join(data, 'kontrollrapport.md'), lagRapport(wrapped, kontroll, konfig.vaer.varselUkjentAndel));
+    const vm = kontroll.varmekart;
+    const kt = kontroll.turer;
+    console.log(`Turer: ${wrapped.sum.turer} av ${kt.raa} aktiviteter teller. Ikke sykling: ${kt.andreAktiviteter}, utenfor perioden: ${kt.utenforPeriode}, innendørs: ${kt.innendorsMerket + kt.innendorsAntatt}, dubletter: ${kt.dubletter}, umulig fart: ${kt.forRaske.length}.`);
+    console.log(`Heatmap: ${vm.medLinje} turer på kartet og ${vm.omraader.length} områder. Private: ${vm.private}, uten rutelinje: ${vm.utenLinje}. Faste områder uten nok turer: ${vm.mangler}.`);
+    if (vm.omraader.length) console.log(`Utsnittene får med minst ${Math.round(100 * Math.min(...vm.omraader.map(o => o.naa)))} % av veiene som kan vises (${Math.round(100 * Math.min(...vm.omraader.map(o => o.foer)))} % uten utvidelse).`);
     console.log('Ferdig. Tallene ligger i wrapped.json, og kontrollrapport.md viser hva de bygger på.');
   } else if (kommando === 'vis') {
     const { startVisning } = await import('./src/server.ts');

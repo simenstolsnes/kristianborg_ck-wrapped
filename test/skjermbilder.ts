@@ -59,7 +59,7 @@ async function arbeider() {
     await s.waitForTimeout(id === 'lengst' ? 13500 : 4500);
     const antall = Number((await s.getAttribute('#scene', 'data-framdrift'))!.split('/')[1]);
     for (let i = 0; i <= antall; i++) {
-      if (i) { await s.keyboard.press('Space'); await s.waitForTimeout(id === 'lengst' ? 6200 : i === antall || id === 'raskest' ? 3600 : 1300); }
+      if (i) { await s.keyboard.press('Space'); await s.waitForTimeout(id === 'lengst' ? 6200 : i === antall || id === 'raskest' || id === 'varmekart' ? 3600 : 1300); }
       await s.screenshot({ path: join(ut, `${nr}-${id}-${i}.png`) });
       feil.push(...(await s.evaluate(sjekk)).map(f => `${id} (steg ${i}): ${f}`));
     }

@@ -76,7 +76,8 @@ test('henter alle sidene og kudosgiverne, og lagrer bare det vi trenger', async 
   expect(await hent(o)).toBe(true);
   const r = raa('A'); expect(r.aktiviteter).toHaveLength(5); expect(Object.keys(r.kudos!)).toHaveLength(4); // Den private turen er uten.
   expect(Object.values(r.kudos!)[0]).toEqual([{ firstname: 'Kari', lastname: 'N.' }, { firstname: 'Per', lastname: 'O.' }]);
-  expect(JSON.stringify(r)).not.toMatch(/turnavn|abc/); expect(readFileSync(join(rot, '.env'), 'utf8')).toBe(for_);
+  expect(JSON.stringify(r)).not.toContain('turnavn'); for (const a of r.aktiviteter) expect(a.map?.summary_polyline).toBe(a.private ? 'privat' : 'abc'); // Rutelinjen lagres aldri for private turer.
+  expect(readFileSync(join(rot, '.env'), 'utf8')).toBe(for_);
   const antall = kall.length; ut = ''; await hent(o); expect(kall.slice(antall)).toEqual(['A /api/athlete']); // Ingenting hentes to ganger.
 });
 test('fornyet token brukes videre, og nytt token i .env går foran', async () => {
@@ -152,7 +153,7 @@ test('ukjente feilsvar får fornuftig status', () => {
 });
 test('hele løpet fra kommandolinjen', async () => {
   klargjor({ A: app('A'), B: app('B') }); naa = Date.now();
-  for (const f of ['klubb.ts', 'src', 'package.json']) cpSync(join(import.meta.dirname, '..', f), join(rot, f), { recursive: true });
+  for (const f of ['klubb.ts', 'src', 'visning', 'package.json']) cpSync(join(import.meta.dirname, '..', f), join(rot, f), { recursive: true });
   writeFileSync(join(rot, 'konfig.json'), JSON.stringify({ ...konfig, strava: o.m.adresser }));
   const kjor = (...a: string[]) => new Promise<number | null>(f => { const b = spawn(process.execPath, [join(rot, 'klubb.ts'), ...a], { cwd: rot }); for (const s of [b.stdout, b.stderr]) s.on('data', d => { ut += d; }); b.on('close', f); });
   expect(await kjor('sjekk')).toBe(0); expect(await kjor('hent', '--medlem', 'A')).toBe(0); expect(existsSync(join(rot, 'data/raw/strava/B.json'))).toBe(false);

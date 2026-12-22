@@ -53,7 +53,8 @@ await p.close();
 if (process.argv.includes('--fart')) { console.log(maalt.join(', ')); console.log(feil.join('\n') || 'Alle sidebyttene er raske.'); process.exit(feil.length ? 1 : 0); }
 
 // Forlengs mot baklengs. Sidene med evig bevegelse sammenlignes bare på tekst.
-const evig = ['apning', 'kilometer', 'klubbvaer', 'allvaer', 'feltet'], ko = Array.from({ length: antall }, (_, i) => i).sort((x, y) => Number(y === antall - 2) - Number(x === antall - 2));
+const lengst = await (async () => { const q = await ny(); for (let i = 0; i < antall; i++) { if ((await sett(q)).id === 'lengst') { await q.close(); return i; } await q.keyboard.press('ArrowDown'); } return -1; })();
+const evig = ['apning', 'kilometer', 'klubbvaer', 'allvaer', 'feltet', 'toppfart'], ko = Array.from({ length: antall }, (_, i) => i).sort((x, y) => Number(y === lengst) - Number(x === lengst));
 await Promise.all([1, 2, 3, 4, 5, 6, 7, 8].map(async () => {
   const q = await ny();
   for (let i = ko.shift(); i !== undefined; i = ko.shift()) {

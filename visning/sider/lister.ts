@@ -3,6 +3,9 @@ import { F, dato, esc, liste, nf, rytter, serie, stor, traakk, MND, type Side } 
 const grad = (v: number) => -120 + v / 100 * 240;
 const paaSkive = (v: number, r: number) => { const a = grad(v) * Math.PI / 180; return [200 + r * Math.sin(a), 200 - r * Math.cos(a)]; };
 
+/** Høyden på hver bane i løpet. Alle skal få plass på 642 piksler. */
+const bane = (n: number) => Math.min(107, Math.floor(642 / n));
+
 export const lister: Side[] = [{
   id: 'startnumre', tema: 'gronn',
   html: ({ d }) => {
@@ -17,11 +20,9 @@ export const lister: Side[] = [{
 }, {
   id: 'raskest', tema: 'natt', kanVises: d => d.topplister.raskest.rader.length > 0,
   html: ({ d }) => {
-    const t = d.topplister.toppfart.rader, vinnere = t.filter(r => r.plass === 1).map(r => r.navn);
     return `<svg class="abs" style="left:70px;top:205px;width:620px" viewBox="0 0 400 400"><circle cx="200" cy="200" r="196" fill="${F.p}"/><circle cx="200" cy="200" r="180" fill="#fff"/>${serie(51, i => { const v = i * 2; return `<path d="M${paaSkive(v, 172)} ${paaSkive(v, v % 10 ? 162 : 150)}" stroke="${F.natt}" stroke-width="${v % 10 ? 1.5 : 4}"/>${v % 20 ? '' : `<text class="bc" x="${paaSkive(v, 126)[0]}" y="${paaSkive(v, 126)[1] + 9}" text-anchor="middle" fill="${F.natt}" font-size="28">${v}</text>`}`; }).join('')}<path d="M${paaSkive(d.klubbfart, 178)} ${paaSkive(d.klubbfart, 146)}" stroke="${F.p}" stroke-width="7"/>
       <g id="nal" style="transform-origin:200px 200px;transform:rotate(${grad(d.klubbfart)}deg)"><path d="M193 220 198 58h4L207 220Z" fill="${F.s}"/></g><circle cx="200" cy="200" r="15" fill="${F.natt}"/><text id="fart" class="bc" x="200" y="290" text-anchor="middle" fill="${F.natt}" font-size="58">${nf(d.klubbfart, 1)}</text><text id="hva" x="200" y="318" text-anchor="middle" fill="${F.natt}" font-size="18" font-weight="600">km/t, hele klubben</text></svg>
-      <h2 class="inn">Hvem holder høyest fart?</h2><div class="abs" style="left:770px;right:80px;top:215px">${liste(d.topplister.raskest, v => `${nf(v, 1)} <small>km/t</small>`, { steg: 1, klasse: 'vinner' })}</div>
-      ${t.length ? `<p class="abs under" data-steg="2" style="left:770px;right:80px;bottom:96px;font-size:36px">Høyeste toppfart: ${esc(vinnere.join(' og '))}, ${nf(t[0].verdi, 1)} km/t</p>` : ''}
+      <h2 class="inn">Hvem holder høyest snittfart?</h2><div class="abs" style="left:770px;right:80px;top:215px">${liste(d.topplister.raskest, v => `${nf(v, 1)} <small>km/t</small>`, { steg: 1, klasse: 'vinner' })}</div>
       <p class="abs liten inn" style="--d:6;left:770px;bottom:40px;font-size:26px;font-weight:400">Samlet snittfart på turer over 30 km. Uten terreng og elsykkel.</p>`;
   },
   start(c) {
@@ -33,22 +34,47 @@ export const lister: Side[] = [{
     };
     c.anim(nal, { transform: 'rotate(-120deg)' }, 1800, 0, 'cubic-bezier(.3,1.3,.4,1)');
     c.steg(1, til(c.d.topplister.raskest.rader[0].verdi, 'km/t'));
-    const t = c.d.topplister.toppfart.rader[0]; if (t) c.steg(2, til(t.verdi, 'km/t, toppfart'));
+  },
+}, {
+  id: 'toppfart', tema: 'gronn', kanVises: d => d.topplister.toppfart.rader.length > 0,
+  html: ({ d }) => `<svg class="fyll" viewBox="0 0 1600 900"><path d="M372 500H388V720H372Z" fill="${F.mel}"/><path d="M0 640 1600 920H0Z" fill="${F.natt}"/><g transform="translate(0 640) rotate(9.93)"><g id="fartsstreker" stroke="${F.mel}" stroke-width="6" stroke-linecap="round">${serie(3, i => `<path d="M${880 + i * 45} ${-140 + i * 48}h130"/>`).join('')}</g><g id="utfor"><g transform="translate(1080 -185) scale(1.35)">${rytter('#fff', F.mel, F.mint)}</g></g></g></svg>
+    <h2 class="inn">Hvem hadde høyest toppfart?</h2>
+    <div class="abs inn" style="left:80px;top:215px;width:600px;height:300px;background:var(--natt);border:10px solid #fff;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="stor" id="skilt" style="font-size:180px">?</div><p class="under" style="font-size:36px;margin-top:22px">km/t</p></div>
+    <div class="abs" style="left:770px;right:80px;top:215px">${liste(d.topplister.toppfart, v => `${nf(v, 1)} <small>km/t</small>`, { steg: 1, klasse: 'vinner' })}</div>
+    <p class="kred">Høyeste fart på én tur. Åpenbare GPS-feil er tatt bort.</p>`,
+  start(c) {
+    const g = c.q('#utfor'), s = c.q('#fartsstreker'), skilt = c.q('#skilt'), v = c.d.topplister.toppfart.rader[0].verdi;
+    traakk(g, 0); c.anim(g, { transform: 'translateX(-1500px)' }, 1300, 0, 'cubic-bezier(.1,.7,.3,1)');
+    c.loop(t => { traakk(g, 0, t * 9); s.setAttribute('transform', `translate(${-(t * 500 % 160)})`); }); // Triller utfor uten å tråkke.
+    c.steg(1, straks => { skilt.textContent = nf(v, 1); if (!straks) c.tell(skilt, v, { d: 1, tid: 1600 }); });
   },
 }, {
   id: 'watt', tema: 'hvit', kanVises: d => d.topplister.snittwatt.rader.length > 1,
   html: ({ d }) => {
-    const l = d.topplister.snittwatt.rader, maks = l[0].verdi, m = d.topplister.makswatt.rader, B = 1440 / l.length, rekke = [3, 1, 0, 2, 4].filter(i => i < l.length);
-    return `<h2 class="inn">Hvem har mest trøkk?</h2><div style="display:grid;grid-template-columns:repeat(${l.length},1fr);gap:26px;margin-top:22px">${rekke.map(i => {
+    const l = d.topplister.snittwatt.rader, maks = l[0].verdi, B = 1440 / l.length, rekke = [3, 1, 0, 2, 4].filter(i => i < l.length);
+    return `<h2 class="inn">Hvem har høyest snittwatt?</h2><div style="display:grid;grid-template-columns:repeat(${l.length},1fr);gap:26px;margin-top:22px">${rekke.map(i => {
       const r = l[i], n = Math.round(r.verdi / maks * 20), en = r.plass === 1, s = en ? 'data-steg="1"' : '';
       return `<div class="sayle" data-en="${en ? 1 : ''}"><svg viewBox="0 0 ${B - 26} 420" style="width:100%">${serie(20, k => `<rect class="${k < n ? 'pa' : ''}" x="0" y="${400 - k * 20}" width="${B - 26}" height="14" rx="4" fill="${k < n && !en ? F.p : '#e3efec'}"/>`).join('')}${en ? `<path id="lyn" d="M${B / 2 - 6} 90l-46 84h34l-14 66 58-94h-36l22-56z" fill="${F.p}" opacity=".35"/>` : ''}</svg>
         <div ${s} style="text-align:center;margin-top:14px"><div class="stor" style="font-size:${en ? 88 : 66}px">${nf(r.verdi)} <span style="font-size:.5em">W</span></div><h3 class="tilpass" style="font-size:38px;height:80px;margin-top:8px">${r.plass}. ${esc(r.navn)}</h3></div></div>`;
-    }).join('')}</div>${m.length ? `<p data-steg="2" class="under abs" style="left:80px;right:80px;bottom:62px;font-size:34px;text-align:center">Høyeste topp: ${esc(m.filter(r => r.plass === 1).map(r => r.navn).join(' og '))}, ${nf(m[0].verdi)} watt</p>` : ''}
+    }).join('')}</div>
       <p class="kred">Snittwatt på turer med wattmåler, minst ti turer.</p>`;
   },
   start(c) {
     c.qa('.sayle').forEach((s, i) => { if (!s.dataset.en) s.querySelectorAll('.pa').forEach((e, k) => c.anim(e, { fill: '#e3efec' }, 200, 100 + i * 120 + k * 60)); });
     c.steg(1, straks => c.qa('[data-en="1"]').forEach(s => { s.querySelector('#lyn')?.remove(); s.querySelectorAll('.pa').forEach((e, k, l) => { e.setAttribute('fill', k === l.length - 1 ? F.s : F.p); if (!straks) c.anim(e, { fill: '#e3efec' }, 200, k * 75); }); }));
+  },
+}, {
+  id: 'makswatt', tema: 'dyp', kanVises: d => d.topplister.makswatt.rader.length > 0,
+  html: ({ d }) => {
+    const n = Math.min(40, Math.round(d.topplister.makswatt.rader[0].verdi / 50));
+    return `<h2 class="inn">Hvem har høyest makswatt?</h2><svg class="abs inn" style="--d:1;left:80px;top:225px;width:620px" viewBox="0 0 620 580">${serie(40, i => `<g transform="translate(${i % 8 * 78 + 8} ${Math.floor(i / 8) * 116})"><path class="paere" d="M20 68C20 54 4 48 4 28a26 26 0 0 1 52 0C56 48 40 54 40 68Z" fill="${F.p}"/><path d="M21 76h18M24 85h12" stroke="${F.mel}" stroke-width="5" stroke-linecap="round"/></g>`).join('')}</svg>
+      <div class="abs" style="left:770px;right:80px;top:215px">${liste(d.topplister.makswatt, v => `${nf(v)} <small>watt</small>`, { steg: 1, klasse: 'vinner' })}</div>
+      <p class="abs under" data-steg="1" style="left:770px;right:80px;top:680px;font-size:36px">Nok til rundt ${n} lyspærer på 50 watt, et lite øyeblikk.</p>
+      <p class="kred">Høyeste effekt på én tur, bare målt med wattmåler.</p>`;
+  },
+  start(c) {
+    const n = Math.min(40, Math.round(c.d.topplister.makswatt.rader[0].verdi / 50));
+    c.steg(1, straks => c.qa('.paere').slice(0, n).forEach((e, i) => { e.setAttribute('fill', '#fff'); if (!straks) c.anim(e, { fill: F.p }, 200, i * 50); }));
   },
 }, {
   id: 'klatring', tema: 'mint',
@@ -74,18 +100,18 @@ export const lister: Side[] = [{
   },
 }, {
   id: 'lengst', tema: 'mint',
-  html: ({ d }) => `<style>#lop{left:80px;right:80px;top:212px;height:640px}.bane{position:absolute;left:0;right:0;height:106px;border-bottom:4px solid var(--natt)}.bane .n{position:absolute;left:0;bottom:4px;width:330px;height:84px;display:flex;align-items:flex-end;font:800 42px/1 "Barlow Condensed",sans-serif}.bane .n span{max-height:84px;width:100%}.bane i{position:absolute;left:340px;bottom:0;height:14px;background:var(--p)}.bane svg{position:absolute;bottom:-1px;width:130px;height:98px}.bane b{position:absolute;bottom:14px;font:800 60px/1 "Barlow Condensed",sans-serif;white-space:nowrap}.bane.en i{background:var(--s)}.bane.en b{font-size:80px}</style>
-      <h2 class="inn">Hvem syklet lengst?</h2><div class="abs stor" id="mnd" style="right:80px;top:96px;font-size:70px;color:var(--p)"></div><div id="lop" class="abs">${d.lopet.ryttere.map(r => `<div class="bane"><div class="n"><span class="tilpass">${esc(r.navn)}</span></div><i></i><svg viewBox="0 0 185 140">${rytter(F.p)}</svg><b></b></div>`).join('')}</div>`,
+  html: ({ d }) => `<style>#lop{left:80px;right:80px;top:212px;height:640px}.bane{position:absolute;left:0;right:0;height:calc(var(--bane) - 1px);border-bottom:4px solid var(--natt)}.bane .n{position:absolute;left:0;bottom:4px;width:330px;height:calc(var(--bane) - 10px);display:flex;align-items:flex-end;font:800 calc(18px + var(--bane)*.225)/1 "Barlow Condensed",sans-serif}.bane .n span{max-height:calc(var(--bane) - 10px);width:100%}.bane i{position:absolute;left:340px;bottom:0;height:calc(var(--bane)*.13);background:var(--p)}.bane svg{position:absolute;bottom:-1px;width:calc(var(--bane)*1.215);height:calc(var(--bane)*.916)}.bane b{position:absolute;bottom:calc(var(--bane)*.13);font:800 calc(var(--bane)*.56)/1 "Barlow Condensed",sans-serif;white-space:nowrap}.bane.en i{background:var(--s)}.bane.en b{font-size:calc(var(--bane)*.75)}</style>
+      <h2 class="inn">Hvem syklet lengst?</h2><div class="abs stor" id="mnd" style="right:80px;top:96px;font-size:70px;color:var(--p)"></div><div id="lop" class="abs" style="--bane:${bane(d.lopet.ryttere.length)}px">${d.lopet.ryttere.map(r => `<div class="bane"><div class="n"><span class="tilpass">${esc(r.navn)}</span></div><i></i><svg viewBox="0 0 185 140">${rytter(F.p)}</svg><b></b></div>`).join('')}</div>`,
   start(c) {
     const { ryttere: R, datoer } = c.d.lopet, baner = c.qa('.bane'), mnd = c.q('#mnd'), siste = datoer.length - 1, stopp = Math.max(0, siste - 5), ukerIgjen = Math.round((Date.parse(datoer[siste]) - Date.parse(datoer[stopp])) / 6048e5), maks = R[0].km[siste];
-    const y = R.map((_, i) => i * 107); let na = 0;
+    const B = bane(R.length), y = R.map((_, i) => i * B); let na = 0;
     const tegn = (u: number, myk: number) => {
       const a = Math.floor(u), f = u - a, km = R.map(r => r.km[a] + (r.km[Math.min(a + 1, siste)] - r.km[a]) * f), rekke = R.map((_, i) => i).sort((i, j) => km[j] - km[i] || i - j);
       rekke.forEach((i, plass) => {
-        y[i] += (plass * 107 - y[i]) * myk;
+        y[i] += (plass * B - y[i]) * myk;
         const b = baner[i], w = km[i] / maks * 700; b.style.transform = `translateY(${y[i]}px)`;
         (b.querySelector('i') as HTMLElement).style.width = `${w + 40}px`; b.querySelector('svg')!.style.left = `${330 + w}px`;
-        const t = b.querySelector('b')!; t.style.left = `${472 + w}px`; t.textContent = `${nf(km[i])} km`;
+        const t = b.querySelector('b')!; t.style.left = `${342 + B * 1.215 + w}px`; t.textContent = `${nf(km[i])} km`;
         traakk(b.querySelector('svg')!, km[i] / maks * 70 + i);
       });
       const dag = datoer[Math.round(u)]; mnd.textContent = u >= siste ? `Per ${dato(datoer[siste])}` : u === stopp ? `${dato(dag)}: ${ukerIgjen} uker igjen` : stor(MND[+dag.slice(5, 7) - 1]);

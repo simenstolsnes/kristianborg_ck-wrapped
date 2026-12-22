@@ -151,7 +151,7 @@ export function slank(a: Aktivitet): Aktivitet {
   return {
     id: a.id, name: '', distance: a.distance, moving_time: a.moving_time, elapsed_time: a.elapsed_time, total_elevation_gain: a.total_elevation_gain,
     type: a.type, sport_type: a.sport_type, start_date: a.start_date, start_date_local: a.start_date_local, start_latlng: a.start_latlng,
-    map: { summary_polyline: a.map?.summary_polyline ? 'ja' : null }, trainer: a.trainer, commute: a.commute, manual: a.manual, private: a.private,
+    map: { summary_polyline: a.map?.summary_polyline ? a.private ? 'privat' : a.map.summary_polyline : null }, trainer: a.trainer, commute: a.commute, manual: a.manual, private: a.private,
     kudos_count: a.kudos_count ?? 0, comment_count: a.comment_count ?? 0, athlete_count: a.athlete_count ?? 1, total_photo_count: a.total_photo_count ?? 0,
     max_speed: a.max_speed ?? 0, average_speed: a.average_speed ?? 0, average_watts: a.average_watts, max_watts: a.max_watts, device_watts: a.device_watts, kilojoules: a.kilojoules,
   };

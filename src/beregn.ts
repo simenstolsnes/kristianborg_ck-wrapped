@@ -4,6 +4,7 @@ import { grupper, lagTopplister, rund, sum } from './topplister.ts';
 import { lagKudos } from './kudos.ts';
 import { lengsteFellestur } from './felles.ts';
 import { lagVaer, Vaerarkiv } from './vaer.ts';
+import { lagVarmekart } from './varmekart.ts';
 import { DOGN } from './tid.ts';
 
 export interface Inndata { raa: RaaMedlem[]; medlemmer: Medlemmer; konfig: Konfig; stasjoner: Stasjon[]; observasjoner: FrostRad[]; syntetisk: boolean; naa: string }
@@ -16,6 +17,7 @@ export function beregn({ raa, medlemmer, konfig: k, stasjoner, observasjoner, sy
   const kudos = lagKudos(turer, raa, medlemmer, k.snitt.minTurer);
   const felles = lengsteFellestur(turer, k.fellestur);
   const vaer = stasjoner.length ? lagVaer(turer, new Vaerarkiv(stasjoner, observasjoner), k.periode.fra, til, k) : null;
+  const varmekart = lagVarmekart(turer, k.varmekart);
   const km = sum(turer, t => t.km), hm = sum(turer, t => t.hm);
   const private_ = turer.filter(t => t.privat).length, medKj = turer.filter(t => (t.a.kilojoules ?? 0) > 0);
   // Kroppen er rundt 24 % effektiv og 1 kcal er 4,184 kJ. Da blir forbrente kcal omtrent lik kJ i pedalene.
@@ -27,9 +29,9 @@ export function beregn({ raa, medlemmer, konfig: k, stasjoner, observasjoner, sy
     klokka: klokka(turer), lopet: lopet(turer, k.periode.fra, til), topplister: lister, klubbfart,
     private: { turer: private_, andel: Math.round(100 * private_ / turer.length) },
     hamburgere: { antall: Math.round(kcal / k.hamburgerKcal), kcal: Math.round(kcal), turer: medKj.length },
-    kudos: kudos.ut, fellestur: felles.tur, vaer: vaer?.ut ?? null,
+    kudos: kudos.ut, fellestur: felles.tur, vaer: vaer?.ut ?? null, varmekart: varmekart.ut,
   };
-  return { wrapped, kontroll: { turer: kontroll, kudos: kudos.kontroll, felles: felles.kontroll, vaer: vaer?.kontroll ?? null, vaerfasthet: vaer?.rang ?? [] } };
+  return { wrapped, kontroll: { turer: kontroll, kudos: kudos.kontroll, felles: felles.kontroll, varmekart: varmekart.kontroll, vaer: vaer?.kontroll ?? null, vaerfasthet: vaer?.rang ?? [] } };
 }
 export type Kontroll = ReturnType<typeof beregn>['kontroll'];
 
@@ -50,7 +52,7 @@ export function lopet(turer: Tur[], fra: string, til: string): Wrapped['lopet'] 
   const ryttere = [...grupper(turer, t => t.p).values()].map(t => ({
     navn: t[0].navn, plass: 0,
     km: datoer.map((d, i) => Math.round(sum(t.filter(x => x.dag <= (i === datoer.length - 1 ? siste : d)), x => x.km))),
-  })).sort((a, b) => b.km.at(-1)! - a.km.at(-1)! || a.navn.localeCompare(b.navn, 'nb')).slice(0, 6);
+  })).sort((a, b) => b.km.at(-1)! - a.km.at(-1)! || a.navn.localeCompare(b.navn, 'nb')).slice(0, 10);
   ryttere.forEach(r => { r.plass = 1 + ryttere.findIndex(x => x.km.at(-1) === r.km.at(-1)); });
   return { datoer, ryttere };
 }

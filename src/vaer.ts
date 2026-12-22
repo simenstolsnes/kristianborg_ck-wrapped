@@ -154,7 +154,7 @@ export function lagVaer(alle: Tur[], arkiv: Vaerarkiv, fra: string, til: string,
   const antall = (x: Klasse) => vaer.filter(y => y.v.klasse === x).length;
   const avst = (e: Element) => { const l = vaer.flatMap(x => x.v.avstander[e] ?? []).sort((a, b) => a - b); return l.length ? { median: rund(l[l.length >> 1], 1), maks: rund(l.at(-1)!, 1) } : null; };
   const ut: Vaerresultat = {
-    sted: k.hjemsted.navn, klubb: klubbIRegn(turer, dager, k.vaer.klubb),
+    sted: k.hjemsted.navn, grenser: k.vaer.dag, klubb: klubbIRegn(turer, dager, k.vaer.klubb),
     allvaer: rang.length < 2 ? [] : rang.filter(r => r.indeks === rang[0].indeks),
     finvaer: rang.length < 2 || rang[0].indeks === rang.at(-1)!.indeks ? [] : rang.filter(r => r.indeks === rang.at(-1)!.indeks),
     kuriosa: kaldest && vaatest && vindigst ? { kaldest: { ...kaldest, verdi: -kaldest.verdi || 0 }, vaatest, vindigst } : null,

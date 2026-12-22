@@ -74,6 +74,15 @@ node klubb.ts vis
 
 `vaer` sender bare stasjons-ID-er og hele kvartaler til Frost, aldri steder eller tidspunkter for turer. Kjør den på nytt hvis du henter flere medlemmer.
 
+**Heatmapet** (`varmekart`) bygger på rutelinjene fra Strava. De ligger bare i `data/raw/`. `wrapped.json` får antall turer per kartrute, aldri hele ruter, navn eller startsteder. Reglene står i `konfig.json`:
+
+- `skjulMeter`: minst så mye skjules rundt start og slutt på hver tur. Midten av det skjulte området er flyttet tilfeldig, så den ikke peker på hjemmet.
+- `minRyttere`: en vei vises bare hvis minst så mange har syklet der. Står på 1, så alles soloturer er med. Sett den til 2 for å skjule veier bare én har syklet. Naboruter teller med, fordi linjene fra Strava er forenklet.
+- `minTurer`, `maksOmraader` og `faste`: hvilke områder som får eget kart. De faste går foran de andre.
+- Private turer er aldri med, og rutelinjene deres lagres ikke.
+
+Utsnittet utvides automatisk til det dekker nesten alle veiene som vises, opptil 2,2 ganger minste bredde. Områdene er definert i `kart/lag-kart.py`. Kjør `python kart/lag-kart.py` hvis du endrer dem (krever cartopy og geopandas). Kystlinjene er fra Natural Earth.
+
 `data/kontrollrapport.md` viser tallene bak hver side, hva som er fjernet, hvor mange turer som fikk værdata, og avstanden til stasjonene. Den advarer hvis været er ukjent for mer enn 20 % av turene.
 
 **Sju dager:** Strava tillater ikke lengre lagring. `beregn` stopper hvis dataene er eldre. Slett gamle data med `node klubb.ts rydd`, eller alt med `node klubb.ts rydd --alt`.
