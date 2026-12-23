@@ -8,6 +8,10 @@ const bane = (n: number) => Math.min(107, Math.floor(642 / n));
 /** Så mange vises samtidig i løpet, og så lenge varer det i sekunder. */
 const PLASSER = 10, LOPSTID = 19;
 
+/** Medalje med bånd for plass 1 til 3. Delt plass gir samme medalje. */
+const METALL = [['#E8B93C', '#9A6B08'], ['#D5DEDC', '#6F8380'], ['#D08A55', F.s]];
+const medalje = (plass: number) => { const [lys, mork] = METALL[Math.min(plass, 3) - 1]; return `<svg class="medalje" role="img" aria-label="${plass}. plass" viewBox="0 0 64 88"><path d="M8 0h20l12 36H24ZM56 0H36L24 36h16Z" fill="${F.p}"/><path d="M8 0h8l12 36h-4ZM56 0h-8L36 36h4Z" fill="${F.mel}"/><circle cx="32" cy="57" r="29" fill="${lys}" stroke="${mork}" stroke-width="4"/><text x="32" y="71" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="40" fill="${F.natt}">${plass}</text></svg>`; };
+
 export const lister: Side[] = [{
   id: 'startnumre', tema: 'gronn',
   html: ({ d }) => {
@@ -15,10 +19,10 @@ export const lister: Side[] = [{
     return `<style>#nummer{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;height:570px;margin-top:26px;perspective:1800px}#nummer .kort{position:relative;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.9,.3,1.2)}.straks #nummer .kort{transition:none}#nummer .snudd{transform:rotateY(180deg)}
       #nummer .kort>div{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;padding:74px 24px 26px;color:var(--natt);background:radial-gradient(circle at 34px 34px,var(--s) 10px,transparent 11px),radial-gradient(circle at calc(100% - 34px) 34px,var(--s) 10px,transparent 11px),#fff}
       #nummer .kort>.bak{transform:rotateY(180deg);background:var(--natt);color:#fff;padding:28px 24px}#nummer h3{font-size:52px}#nummer .bak h3{font-size:42px;margin-bottom:14px}
-      #nummer li{border-top:3px solid #ffffff3d;padding:11px 0;display:grid;grid-template-columns:34px 1fr;font:800 38px/1 "Barlow Condensed",sans-serif}#nummer li .n{height:76px;display:flex;align-items:center}#nummer li b{grid-column:2;font-size:50px;color:var(--mel)}#nummer li:nth-child(1) b{color:#fff}#nummer li>span:first-child{opacity:.65;padding-top:20px}</style>
-      <h2 class="inn">Fire priser. Hvem eier tallet?</h2><div id="nummer" class="inn" style="--d:1">${priser.map(([navn, enhet, l, des], i) => `<div class="kort" data-klikk="${i + 1}" style="cursor:pointer"><div style="align-items:center;text-align:center;justify-content:center;gap:20px"><b class="stor tilpass" style="font-size:190px;color:var(--p);width:100%">${l.rader.length ? nf(l.rader[0].verdi, des) : '–'}</b><p class="liten" style="font-weight:600;height:74px">${enhet}</p><h3>${navn}</h3></div><div class="bak"><h3>${navn}</h3><ol>${l.rader.map(r => `<li><span>${r.plass}</span><span class="n"><span class="tilpass" style="max-height:76px;overflow:hidden">${esc(r.navn)}</span></span><b>${nf(r.verdi, des)}</b></li>`).join('')}</ol></div></div>`).join('')}</div><p class="abs inn" style="--d:2;left:80px;bottom:34px;font-size:26px">Alle underlag, også private turer. Uten pendling.</p>`;
+      #nummer li{border-top:3px solid #ffffff3d;padding:11px 0;display:grid;grid-template-columns:64px 1fr;column-gap:18px;align-items:center;font:800 38px/1 "Barlow Condensed",sans-serif}#nummer li .n{height:76px;display:flex;align-items:center}#nummer li b{grid-column:2;font-size:50px;color:var(--mel)}#nummer li:nth-child(1) b{color:#fff}#nummer .medalje{width:64px;grid-row:1/3}</style>
+      <h2 class="inn">Fire priser. Hvem eier tallet?</h2><div id="nummer" class="inn" style="--d:1">${priser.map(([navn, enhet, l, des], i) => `<div class="kort" data-klikk="${i + 1}" style="cursor:pointer"><div style="align-items:center;text-align:center;justify-content:center;gap:20px"><b class="stor tilpass" style="font-size:190px;color:var(--p);width:100%">${l.rader.length ? nf(l.rader[0].verdi, des) : '–'}</b><p class="liten" style="font-weight:600;height:74px">${enhet}</p><h3>${navn}</h3></div><div class="bak"><h3>${navn}</h3><ol>${l.rader.map(r => `<li>${medalje(r.plass)}<span class="n"><span class="tilpass" style="max-height:76px;overflow:hidden">${esc(r.navn)}</span></span><b>${nf(r.verdi, des)}</b></li>`).join('')}</ol></div></div>`).join('')}</div><p class="abs inn" style="--d:2;left:80px;bottom:34px;font-size:26px">Alle underlag, også private turer. Uten pendling.</p>`;
   },
-  start(c) { c.qa('.kort').forEach((k, i) => c.steg(i + 1, () => k.classList.add('snudd'))); },
+  start(c) { c.qa('.kort').forEach((k, i) => c.steg(i + 1, straks => { k.classList.add('snudd'); if (!straks) k.querySelectorAll('.medalje').forEach((m, n, l) => c.anim(m, { transform: 'translateY(-60px)', opacity: 0 }, 500, 450 + (l.length - 1 - n) * 220)); })); },
 }, {
   id: 'raskest', tema: 'natt', kanVises: d => d.topplister.raskest.rader.length > 0,
   html: ({ d }) => {
@@ -72,7 +76,7 @@ export const lister: Side[] = [{
     return `<h2 class="inn">Hvem har høyest makswatt?</h2><svg class="abs inn" style="--d:1;left:80px;top:225px;width:620px" viewBox="0 0 620 580">${serie(40, i => `<g transform="translate(${i % 8 * 78 + 8} ${Math.floor(i / 8) * 116})"><path class="paere" d="M20 68C20 54 4 48 4 28a26 26 0 0 1 52 0C56 48 40 54 40 68Z" fill="${F.p}"/><path d="M21 76h18M24 85h12" stroke="${F.mel}" stroke-width="5" stroke-linecap="round"/></g>`).join('')}</svg>
       <div class="abs" style="left:770px;right:80px;top:215px">${liste(d.topplister.makswatt, v => `${nf(v)} <small>watt</small>`, { steg: 1, klasse: 'vinner' })}</div>
       <p class="abs under" data-steg="1" style="left:770px;right:80px;top:680px;font-size:36px">Nok til rundt ${n} lyspærer på 50 watt, et lite øyeblikk.</p>
-      <p class="kred">Høyeste effekt på én tur, bare målt med wattmåler.</p>`;
+      <p class="kred">Høyeste effekt på én tur, bare målt med wattmåler og uten åpenbare feilmålinger.</p>`;
   },
   start(c) {
     const n = Math.min(40, Math.round(c.d.topplister.makswatt.rader[0].verdi / 50));

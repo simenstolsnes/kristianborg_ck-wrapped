@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { velgTurer } from '../src/turer.ts';
-import { lagTopplister, ranger } from '../src/topplister.ts';
+import { lagTopplister, maaltMaks, ranger } from '../src/topplister.ts';
 import { finnFellesturer, lengsteFellestur } from '../src/felles.ts';
 import { klokka, lopet } from '../src/beregn.ts';
 import { akt, konfig, tur } from './hjelp.ts';
@@ -91,4 +91,12 @@ it('regner de fire prisene med private turer og alle underlag, men uten pendling
   expect(lister.flestTurer.rader[0].verdi).toBe(3); expect(lister.lengsteTur.rader[0].verdi).toBe(60); expect(lister.snittdistanse.rader[0].verdi).toBe(50);
   expect(lister.lengst.rader[0].verdi).toBe(350); // Pendling teller i «Hvem syklet lengst».
   expect(lagTopplister([km(10, { commute: true })], konfig).lister.flestTurer.rader).toEqual([]);
+});
+
+it('tar ut makswatt som ikke henger sammen med rytterens andre turer', () => {
+  const l = (w: number[]) => w.map(max_watts => tur('A', { device_watts: true, average_watts: 180, max_watts })), m = (w: number[]) => { const r = maaltMaks(l(w), konfig.watt); return [r.beste?.a.max_watts, r.feil.length]; };
+  expect(m([1799, 916, 898, 874, 854, 853])).toEqual([916, 1]); // Nesten dobbelt av resten.
+  expect(m([1799, 1750, 898, 874, 854, 853, 827])).toEqual([898, 2]);
+  expect(m([1496, 1377, 1335, 1318, 1296, 1283])).toEqual([1496, 0]); // En god dag er ikke en feil.
+  expect(m([1500, 700])).toEqual([1500, 0]); expect(m([2400, 900])).toEqual([900, 1]); expect(m([])).toEqual([undefined, 0]); // For få turer å sammenligne med, og over grensen.
 });

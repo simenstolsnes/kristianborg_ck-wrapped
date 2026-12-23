@@ -1,6 +1,10 @@
 {
   "sider": [
-    { "id": "apning", "paa": true, "bilde": "logo.png" },
+    { "id": "apning", "paa": true, "bilde": "logo.png", "bilder": [
+      { "fil": "dfd3bd41-ea9a-40fd-950b-66c251a4882d.jpg", "fokus": "41% 66%", "zoom": 1.45 },
+      { "fil": "f37dde00-4a4e-4446-8f16-9bd55a5608d2.jpg", "fokus": "33% 66%", "zoom": 1.35 },
+      { "fil": "92558c76-6155-46fe-a0cb-123dad0eb5fc.jpg", "fokus": "53% 52%", "zoom": 1.45 }
+    ] },
     { "id": "kilometer", "paa": true },
     { "id": "hoydemeter", "paa": true },
     { "id": "maaneder", "paa": true },

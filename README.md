@@ -83,14 +83,16 @@ node klubb.ts vis
 - `minTurer`, `maksOmraader` og `faste`: hvilke områder som får eget kart. De faste går foran de andre.
 - Private turer er aldri med, og rutelinjene deres lagres ikke.
 
-Utsnittet utvides automatisk til det dekker nesten alle veiene som vises, opptil 2,2 ganger minste bredde. Områdene er definert i `kart/lag-kart.py`. Kjør `python kart/lag-kart.py` hvis du endrer dem (krever cartopy og geopandas). Kystlinjene er fra Natural Earth.
+Utsnittet utvides automatisk til det dekker nesten alle veiene som vises, opptil 2,2 ganger minste bredde. Områdene er definert i `kart/lag-kart.py`. Kjør `python kart/lag-kart.py` hvis du endrer dem (krever cartopy og geopandas). Kystlinjene er fra Natural Earth. Samme skript lager `visning/jord.json` til jordkloden på side 2.
+
+**Makswatt:** En måling tas ut når den er mer enn 1,35 ganger (`watt.maksSprang`) medianen av rytterens fem neste, eller over `watt.maksWatt`. Turen teller ellers som vanlig, og kontrollrapporten viser hva som er tatt ut.
 
 **Kudosanalysen** (`kudosplott`, `kudosmodell` og `kudosfunn`) trener en liten maskinlæringsmodell lokalt når du kjører `beregn`. Den består av 220 små beslutningstrær som retter opp hverandres feil.
 
 - Hver tur sammenlignes med rytterens egne turer, så antall følgere ikke avgjør.
 - Treffsikkerheten måles på turer modellen ikke har sett. Er den for lav (`minTreff`), vises ikke sidene.
 - Hvor mye hver faktor trekker opp eller ned, er regnet ut med Shapley-verdier.
-- En overraskelse vises bare hvis den går samme vei i minst 90 % av omkampene (`minStabil`), der modellen trenes på nytt med tilfeldig trukne ryttere.
+- En overraskelse vises bare hvis den går samme vei i minst 90 % av omkampene (`minStabil`), der modellen trenes på nytt med tilfeldig trukne ryttere, og utgjør minst 10 % (`minEffekt`).
 - Turnavnet lagres aldri. `hent` lagrer bare lengden, om det har emoji, og om det ser ut til å være skrevet selv.
 - `wrapped.json` får bare prikker uten navn og dato. Private turer og turer uten kudos er ikke med. De siste er trolig skjult fra feeden.
 
@@ -117,7 +119,7 @@ Prikkene øverst til høyre viser hvor mange svar som gjenstår.
 
 `sider.config.json` bestemmer rekkefølgen. Sett `paa` til `false` for å skjule en side. Sider uten nok data hoppes over.
 
-Legg bilder i `bilder/` og skriv filnavnet i feltet `bilde` på siden. Sidene `apning` (logo), `bildekudos` og `fellestur` kan ha bilde. Mangler bildet på de to siste, vises en tegning.
+Legg bilder i `bilder/` og skriv filnavnet i feltet `bilde` på siden. Forsiden (`apning`) viser tre bilder fra listen `bilder`: det store først, så øverst og nederst til høyre. `fokus` er punktet i bildet som skal synes, og `zoom` forstørrer rundt det. Sidene `apning` (logo), `bildekudos` og `fellestur` kan ha bilde. Mangler bildet på de to siste, vises en tegning.
 
 ## Medlemmer
 

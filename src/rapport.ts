@@ -10,6 +10,7 @@ export function lagRapport(w: Wrapped, k: Kontroll, varselAndel: number): string
     ...([['Aktiviteter lest', t.raa], ['Ikke sykling', t.andreAktiviteter], ['Elsykkel', t.elsykkel], ['Utenfor perioden', t.utenforPeriode], ['Innendørs, merket', t.innendorsMerket], ['Innendørs, antatt (uten kart og høydemeter)', t.innendorsAntatt], ['Dubletter', t.dubletter], ['Fjernet for umulig snittfart', t.forRaske.length], ['**Turer som teller**', w.sum.turer], ['… av dem uten kart, men med høydemeter', t.utenKartMenMedHoydemeter]] as [string, number][]).map(([a, b]) => `| ${a} | ${nf(b)} |`), '');
   if (t.forRaske.length) l.push('### Fjernet helt', '', ...t.forRaske.map(x => `- ${x.navn}, ${x.dag}: ${nf(x.kmt, 1)} km/t i snitt`), '');
   if (t.toppfartFjernet.length) l.push('### Toppfart fjernet (turen teller ellers)', '', ...t.toppfartFjernet.map(x => `- ${x.navn}, ${x.dag}: ${nf(x.kmt, 1)} km/t, ${x.grunn}`), '');
+  if (k.wattfeil.length) l.push('### Makswatt fjernet (turen teller ellers)', '', ...k.wattfeil.map(x => `- ${x.navn}, ${x.dag}: ${nf(x.watt)} watt, langt over rytterens andre turer`), '');
   const s = w.sum, rad = (a: string, b: string) => `| ${a} | ${b} |`, mnd = ['jan', 'feb', 'mar', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'des'], kud = w.kudos, f = w.fellestur, vk = w.vaer?.klubb;
   l.push('## Tallene bak hver side', '', '| Side | Tall |', '|---|---|',
     rad('kilometer', `${nf(s.km)} km fra ${nf(s.turer)} turer. ${nf(s.km)} / 40 075 = ${nf(s.jorda, 1)} ganger rundt jorda`),

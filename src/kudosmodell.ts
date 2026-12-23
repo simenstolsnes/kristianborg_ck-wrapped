@@ -29,7 +29,7 @@ export function lagPlott(turer: Tur[], medlemmer: Medlemmer): Wrapped['kudosplot
 /** Mulige overraskelser, de mest uventede først: faktor, og to verdier som sammenlignes. */
 const PAR: [Faktor, (v: number[]) => number, (v: number[]) => number][] = [
   ['fart', v => kvantil(v, .1), v => kvantil(v, .9)], ['regn', () => 3, () => 0], ['maaned', () => 3, () => 10], ['egentittel', () => 1, () => 0],
-  ['terreng', () => 1, () => 0], ['tittellengde', v => kvantil(v, .1), v => kvantil(v, .9)], ['klokka', () => 7, () => 17], ['ukedag', () => 6, () => 2], ['emoji', () => 1, () => 0], ['pause', () => 7, () => 1], ['temperatur', () => 2, () => 18], ['pendling', () => 1, () => 0], ['rekorder', () => 20, () => 0],
+  ['terreng', () => 1, () => 0], ['tittellengde', v => kvantil(v, .1), v => kvantil(v, .9)], ['klokka', () => 7, () => 17], ['ukedag', () => 6, () => 2], ['emoji', () => 1, () => 0], ['pause', () => 7, () => 1], ['temperatur', () => 18, () => 2], ['bilder', () => 1, () => 0], ['pendling', () => 1, () => 0], ['rekorder', () => 20, () => 0],
 ];
 
 export function lagKudosmodell(alle: Tur[], k: Konfig, vaer: (t: Tur) => Turvaer | null) {
@@ -57,7 +57,7 @@ export function lagKudosmodell(alle: Tur[], k: Konfig, vaer: (t: Tur) => Turvaer
   const ut: Wrapped['kudosmodell'] = r2 < g.minTreff ? null : {
     turer: turer.length, treff: Math.round(100 * r2), rader, samlet: P.map(p => Math.round(1000 * p.reduce((a, b) => a + b, 0))).sort((a, b) => a - b),
     overraskelser: funn.filter(f => f.stabil >= g.minStabil && Math.abs(f.prosent) >= g.minEffekt).slice(0, 3).map(({ id, prosent }) => ({ id, prosent })),
-    uten: ['emoji', 'klokka', 'temperatur', 'ukedag'].filter(f => funn.some(x => x.id === f && Math.abs(x.prosent) < g.minEffekt)).slice(0, 2),
+    uten: ['emoji', 'klokka', 'temperatur', 'ukedag'].filter(f => funn.some(x => x.id === f && Math.abs(x.prosent) < g.maksUten)).slice(0, 2),
   };
   return { ut, funn };
 }

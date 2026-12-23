@@ -22,6 +22,17 @@ export function ranger(rader: Rad[], desimaler: number, n = 5): Toppliste {
 /** De fire prisene: alle underlag og private turer teller, men ikke pendling. */
 export const pristurer = (turer: Tur[], k: Konfig['priser']) => turer.filter(t => !(k.utelatPendling && t.a.commute));
 
+const harWatt = (t: Tur) => !!t.a.device_watts && (t.a.average_watts ?? 0) > 0;
+/** Høyeste makswatt som henger sammen med rytterens andre turer. En topp langt over de fem neste er en feilmåling. */
+export function maaltMaks(turer: Tur[], k: Konfig['watt']): { beste: Tur | null; feil: Tur[] } {
+  const w = (t: Tur) => t.a.max_watts ?? 0, l = turer.filter(t => harWatt(t) && w(t) > 0).sort((a, b) => w(b) - w(a)), feil: Tur[] = [];
+  for (;;) {
+    const neste = l.slice(1, 6);
+    if (!l.length || !(w(l[0]) >= k.maksWatt || neste.length === 5 && w(l[0]) > k.maksSprang * w(neste[2]))) return { beste: l[0] ?? null, feil };
+    feil.push(l.shift()!);
+  }
+}
+
 export function lagTopplister(turer: Tur[], k: Konfig) {
   const per = [...grupper(turer, t => t.p).values()];
   const lag = (f: (t: Tur[]) => number | null, d: number, n = 5, ekstra?: (t: Tur[]) => Record<string, number>) =>
@@ -29,7 +40,7 @@ export function lagTopplister(turer: Tur[], k: Konfig) {
   const pris: typeof lag = (f, d, n) => lag(t => { const p = pristurer(t, k.priser); return p.length ? f(p) : null; }, d, n);
   const raske = (t: Tur[]) => t.filter(x => x.km > k.raskest.minKm && x.a.moving_time > 0 && !k.raskest.utelatTyper.includes(x.a.sport_type));
   const fart = (t: Tur[]) => sum(t, x => x.a.distance) / sum(t, x => x.a.moving_time) * 3.6;
-  const medWatt = (t: Tur[]) => t.filter(x => x.a.device_watts && (x.a.average_watts ?? 0) > 0);
+  const medWatt = (t: Tur[]) => t.filter(harWatt);
   const maks = (l: number[]) => l.length ? Math.max(...l) : null;
   const alleRaske = raske(turer);
   return {
@@ -44,7 +55,7 @@ export function lagTopplister(turer: Tur[], k: Konfig) {
       snittdistanse: pris(t => t.length >= k.snitt.minTurer ? sum(t, x => x.km) / t.length : null, 1, 3),
       fjellgeit: pris(t => t.length >= k.snitt.minTurer ? sum(t, x => x.hm) / sum(t, x => x.km) : null, 1, 3),
       snittwatt: lag(t => { const w = medWatt(t); return w.length >= k.watt.minTurer ? sum(w, x => x.a.average_watts! * x.a.moving_time) / sum(w, x => x.a.moving_time) : null; }, 0),
-      makswatt: lag(t => maks(medWatt(t).map(x => x.a.max_watts ?? 0).filter(w => w > 0 && w < k.watt.maksWatt)), 0, 3),
+      makswatt: lag(t => maaltMaks(t, k.watt).beste?.a.max_watts ?? null, 0, 3),
       private: lag(t => t.filter(x => x.privat).length, 0, 5, t => ({ andel: rund(100 * t.filter(x => x.privat).length / t.length), km: rund(sum(t.filter(x => x.privat), x => x.km)) })),
     },
   };

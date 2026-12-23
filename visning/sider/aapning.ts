@@ -1,32 +1,39 @@
 import { F, MND, nf, esc, rytter, serie, stor, traakk, type Side } from '../ramme.ts';
-
-const bakke = (x: number) => `<path d="M${x} 760V620C${x + 200} 520 ${x + 420} 560 ${x + 640} 620S${x + 1180} 480 ${x + 1330} 530 ${x + 1480} 680 ${x + 1600} 620V760Z"/>`;
-const bakke2 = (x: number) => `<path d="M${x} 750V680C${x + 260} 620 ${x + 500} 720 ${x + 800} 670S${x + 1340} 740 ${x + 1600} 680V750Z"/>`;
+import { flate } from './kudosmodell.ts';
+import { klode } from '../klode.ts';
 
 // Ruten opp fjellet er alltid lik, så den måles én gang når presentasjonen åpnes.
 const RUTE = 'M740 880C900 850 1240 880 1260 800S980 740 1020 670 1290 650 1280 580 1120 530 1150 460 1270 420 1255 350 1220 250 1240 170';
 const punkter = (() => { const r = document.createElementNS('http://www.w3.org/2000/svg', 'path'); r.setAttribute('d', RUTE); const L = r.getTotalLength(); return Array.from({ length: 401 }, (_, i) => r.getPointAtLength(L * i / 400)); })();
 
+/** Flisene på forsiden har samme helling som den kursive skriften. [venstre, topp, bredde, høyde, klipp]. */
+const FORSTE = 690, BREDDE = 400, HELLING = .18, SPALTE = 14;
+const flis = (x: number, y: number, h: number, b?: number): [number, number, number, number, string] => { const v = x + (900 - y - h) * HELLING, s = h * HELLING; return [v, y, b ? b + s : 1600 - v, h, `${s}px 0,100% 0,${b ? `${b}px` : '100%'} 100%,0 100%`]; };
+const FLISER = [flis(FORSTE, 0, 900, BREDDE), flis(FORSTE + BREDDE + SPALTE, 0, 443), flis(FORSTE + BREDDE + SPALTE, 443 + SPALTE, 443)];
+
 export const aapning: Side[] = [{
   id: 'apning', tema: 'gronn',
-  html: ({ d, bilde }) => `<svg class="abs" id="hjul" style="width:1120px;left:790px;top:70px" viewBox="0 0 400 400"><circle cx="200" cy="200" r="188" fill="none" stroke="${F.natt}" stroke-width="20"/><circle cx="200" cy="200" r="171" fill="none" stroke="${F.mint}" stroke-width="8"/><g id="eiker">${serie(24, i => `<path d="M200 200V32" stroke="#fff" stroke-width="2" transform="rotate(${i * 15} 200 200)"/>`).join('')}<circle cx="200" cy="200" r="20" fill="${F.natt}"/><path d="M193 30h14v30h-14z" fill="#fff"/><path d="M193 38h14v14h-14z" fill="${F.s}"/></g></svg>
+  html: ({ d, bilde, bilder }) => `<style>.flis{overflow:hidden;background:var(--dyp)}.flis[style*="top:0px"]::after{content:'';position:absolute;inset:0 0 auto;height:110px;background:linear-gradient(#03211fb0,#03211f00)}.flis img{display:block;width:100%;height:100%;object-fit:cover}</style>
+    ${FLISER.map(([x, y, b, h, klipp], i) => `<div class="abs flis" style="left:${x}px;top:${y}px;width:${b}px;height:${h}px;clip-path:polygon(${klipp})">${bilder?.[i] ? `<img alt="" src="/bilder/${encodeURIComponent(bilder[i].fil)}" style="object-position:${esc(bilder[i].fokus ?? '50% 50%')};transform:scale(${bilder[i].zoom ?? 1});transform-origin:${esc(bilder[i].fokus ?? '50% 50%')}" onerror="this.remove()">` : ''}</div>`).join('')}
     <div class="inn" style="display:flex;align-items:center;gap:24px;height:70px"><img alt="" src="/bilder/${encodeURIComponent(bilde ?? 'logo.png')}" style="height:84px" onerror="this.remove()"><p style="font-size:42px;font-weight:600">${esc(d.meta.klubb)}</p></div>
     <h1 class="inn" style="--d:1;font-size:250px;font-style:italic;line-height:.84;margin-top:38px">Året<br>på hjul<br>${d.meta.aar}</h1>`,
-  start(c) {
-    c.anim(c.q('#hjul'), { transform: 'translateX(900px) rotate(320deg)' }, 1800);
-    const e = c.q<SVGElement>('#eiker'); c.loop(t => e.setAttribute('transform', `rotate(${t * 26 % 360} 200 200)`));
+  start(c) { // Bildene glir inn langs den samme skrå linjen som skriften heller.
+    c.qa('.flis').forEach((e, i) => { const n = i === 1 ? 1 : -1; c.anim(e, { transform: `translate(${n * 900 * HELLING}px,${-n * 900}px)` }, 1100, 150 + i * 220); });
   },
 }, {
   id: 'kilometer', tema: 'mint',
-  html: ({ d }) => `<svg class="fyll" viewBox="0 0 1600 900"><circle cx="1370" cy="230" r="86" fill="#fff"/><g id="h1" fill="${F.mel}">${bakke(0)}${bakke(1600)}</g><g id="h2" fill="${F.p}">${bakke2(0)}${bakke2(1600)}</g><path fill="${F.natt}" d="M0 745H1600V900H0Z"/><g id="strek" fill="#fff">${serie(10, i => `<rect x="${i * 200}" y="816" width="110" height="10"/>`).join('')}</g><g id="helt" transform="translate(900 342) scale(2.9)">${rytter(F.p)}</g></svg>
+  html: ({ d }) => `<canvas class="fyll" id="klode" role="img" aria-label="En rytter sykler ${nf(d.sum.km / 40075, 1)} ganger rundt jordkloden"></canvas><svg class="fyll" viewBox="0 0 1600 900"><g id="helt">${rytter(F.p)}</g></svg>
     <h2 class="inn">Så langt syklet vi sammen</h2>
-    <div class="stor" role="img" aria-label="${nf(d.sum.km)}" style="display:flex;font-size:290px;height:1em;line-height:1;overflow:hidden;margin:14px 0 6px">${[...nf(d.sum.km)].map(t => /\d/.test(t) ? `<b class="rull" data-v="${+t}" style="display:block;height:1em;width:.45em;transform:translateY(-${+t + 10}em)">${serie(20, k => `<span style="display:block;height:1em;text-align:center">${k % 10}</span>`).join('')}</b>` : '<b style="width:.15em"></b>').join('')}</div>
-    <p class="under inn" style="--d:2;font-size:42px">kilometer. ${d.sum.jorda >= 1 ? `Det er ${nf(d.sum.jorda, 1)} ganger rundt jorda.` : `Det er ${nf(d.sum.jorda * 100)} % av veien rundt jorda.`}</p>`,
+    <div class="stor" role="img" aria-label="${nf(d.sum.km)}" style="display:flex;font-size:290px;height:1em;line-height:1;overflow:hidden;margin:44px 0 6px">${[...nf(d.sum.km)].map(t => /\d/.test(t) ? `<b class="rull" data-v="${+t}" style="display:block;height:1em;width:.45em;transform:translateY(-${+t + 10}em)">${serie(20, k => `<span style="display:block;height:1em;text-align:center">${k % 10}</span>`).join('')}</b>` : '<b style="width:.15em"></b>').join('')}</div>
+    <p class="under inn" style="--d:2;font-size:42px;width:760px">kilometer. ${d.sum.jorda >= 1 ? `Det er ${nf(d.sum.jorda, 1)} ganger rundt jorda.` : `Det er ${nf(d.sum.jorda * 100)} % av veien rundt jorda.`}</p>
+    <p class="kred">Tenkt rute: rett østover fra Bergen. Én runde er 40 075 km.</p>`,
   start(c) {
-    const g = c.q('#helt'); traakk(g, .6);
+    const g = c.q('#helt'), runder = c.d.sum.km / 40075;
     c.qa('.rull').forEach((e, i) => c.anim(e, { transform: `translateY(-${+e.dataset.v! + 3}em)` }, 1700, i * 90, 'cubic-bezier(.15,.85,.2,1)'));
-    const [a, b, s] = ['#h1', '#h2', '#strek'].map(x => c.q(x));
-    c.loop(t => { traakk(g, t * 6.5); a.setAttribute('transform', `translate(${-(t * 40 % 1600)})`); b.setAttribute('transform', `translate(${-(t * 140 % 1600)})`); s.setAttribute('transform', `translate(${-(t * 620 % 200)})`); });
+    flate(c, '#klode', [Math.min(9, 3 + 2 * runder)], (k, [p]) => {
+      const e = p < .5 ? 2 * p * p : 1 - 2 * (1 - p) ** 2, [x, y] = klode(k, e * runder);
+      g.setAttribute('transform', `translate(${x - 97 * 1.4} ${y - 136 * 1.4}) scale(1.4)`); traakk(g, .6 + e * runder * 26);
+    });
   },
 }, {
   id: 'hoydemeter', tema: 'natt',

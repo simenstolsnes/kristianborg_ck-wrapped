@@ -23,8 +23,10 @@ export function korte(navn: string[], alle = navn): string[] {
   });
 }
 
+/** fokus er punktet i bildet som alltid skal synes, for eksempel «30% 50%». */
+export interface Bilde { fil: string; fokus?: string; zoom?: number }
 export interface Ctx {
-  d: Wrapped; el: HTMLElement; rolig: boolean; bilde?: string;
+  d: Wrapped; el: HTMLElement; rolig: boolean; bilde?: string; bilder?: Bilde[];
   q<T extends Element = HTMLElement>(s: string): T; qa<T extends Element = HTMLElement>(s: string): T[];
   /** Kjører hvert bilde så lenge siden vises. t er sekunder. */
   loop(f: (t: number) => void): void;
@@ -34,7 +36,7 @@ export interface Ctx {
   /** Kjøres når avsløring n vises. straks = true hopper rett til slutten. n = 0 kjøres bare når siden åpnes ferdig vist, altså bakover. */
   steg(n: number, f: (straks: boolean) => void): void;
 }
-export interface Side { id: string; /** Lys høyre halvdel på mørk side. */ delt?: boolean; tema: 'gronn' | 'natt' | 'dyp' | 'mint' | 'hvit'; kanVises?(d: Wrapped): boolean; html(c: Pick<Ctx, 'd' | 'bilde'>): string; start?(c: Ctx): void }
+export interface Side { id: string; /** Lys høyre halvdel på mørk side. */ delt?: boolean; tema: 'gronn' | 'natt' | 'dyp' | 'mint' | 'hvit'; kanVises?(d: Wrapped): boolean; html(c: Pick<Ctx, 'd' | 'bilde' | 'bilder'>): string; start?(c: Ctx): void }
 
 /** Alle bak vinneren står fra start (steg 0) eller kommer på et eget steg. Vinnerne deler steg ved uavgjort. */
 export function liste(t: Toppliste, fmt: (v: number) => string, o: { steg?: number; bak?: number; klasse?: string } = {}): string {

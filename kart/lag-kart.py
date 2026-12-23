@@ -1,4 +1,4 @@
-"""Lager visning/kart.json: kystlinjer for Europa og områdene heatmapet kan zoome til.
+"""Lager visning/kart.json: kystlinjer for Europa og områdene heatmapet kan zoome til, og visning/jord.json til jordkloden.
 
 Trenger bare kjøres når områdene endres: python kart/lag-kart.py
 Kystlinjer: Natural Earth (fri bruk), 1:50 mill. for Europa og 1:10 mill. for områdene. Ingen Strava-data brukes.
@@ -50,4 +50,7 @@ for id, navn, la, lo, km, steder in OMR:
 europa = ringer(land('50m', box(-50, 24, 65, 73)).simplify(.02), 2, .003)
 sti = os.path.join(os.path.dirname(__file__), '..', 'visning', 'kart.json')
 with open(sti, 'w', encoding='utf-8', newline='\n') as f: json.dump(dict(europa=europa, omraader=ut), f, separators=(',', ':'), ensure_ascii=False)
+jord = ringer(land('50m', box(-180, -90, 180, 90)).simplify(.25), 1, .6)
+with open(os.path.join(os.path.dirname(sti), 'jord.json'), 'w', encoding='utf-8', newline='\n') as f: json.dump(jord, f, separators=(',', ':'))
+print(len(jord), 'landområder på kloden')
 print(len(ut), 'kart,', os.path.getsize(sti) // 1024, 'kB')

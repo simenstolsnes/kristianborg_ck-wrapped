@@ -1,9 +1,9 @@
 import type { Wrapped } from '../src/typer.ts';
 import type { Ctx, Side } from './ramme.ts';
-import { nf } from './ramme.ts';
+import { type Bilde, nf } from './ramme.ts';
 import { sider as alle } from './sider/alle.ts';
 
-interface Oppsett { sider: { id: string; paa: boolean; bilde?: string }[] }
+interface Oppsett { sider: { id: string; paa: boolean; bilde?: string; bilder?: Bilde[] }[] }
 const scene = document.querySelector<HTMLElement>('#scene')!;
 const media = matchMedia('(prefers-reduced-motion: reduce)');
 const hent = async <T>(u: string): Promise<T> => { const r = await fetch(u); if (!r.ok) throw new Error(u); return r.json() as Promise<T>; };
@@ -29,16 +29,16 @@ async function start() {
     const side = alle.find(x => x.id === s.id);
     if (!side) { console.warn(`Ukjent side i sider.config.json: ${s.id}`); return []; }
     if (side.kanVises && !side.kanVises(d)) { console.warn(`Siden «${s.id}» mangler data og hoppes over.`); return []; }
-    return [{ side, bilde: s.bilde }];
+    return [{ side, bilde: s.bilde, bilder: s.bilder }];
   });
   scene.innerHTML = `<div id="linje">${sider.map(() => '<i></i>').join('')}</div><div id="prikker"></div>${d.meta.syntetisk ? '<div id="merke">Eksempeldata</div>' : ''}`;
   const pinner = [...scene.querySelectorAll('#linje i')], prikker = scene.querySelector<HTMLElement>('#prikker')!, merke = scene.querySelector<HTMLElement>('#merke');
   // Alt bygges og tilpasses på forhånd, så et sidebytte bare setter inn ferdig innhold.
   const lagSide = (i: number) => { const el = document.createElement('section'); el.className = `side ${sider[i].side.tema}`; el.id = `s-${sider[i].side.id}`; return el; };
-  const ferdigHtml = sider.map(({ side, bilde }, i) => {
-    const el = lagSide(i); el.style.visibility = 'hidden'; el.innerHTML = side.html({ d, bilde }); scene.append(el); tilpassTekst(el); const h = el.innerHTML; el.remove(); return h;
+  const ferdigHtml = sider.map(({ side, bilde, bilder }, i) => {
+    const el = lagSide(i); el.style.visibility = 'hidden'; el.innerHTML = side.html({ d, bilde, bilder }); scene.append(el); tilpassTekst(el); const h = el.innerHTML; el.remove(); return h;
   });
-  const bilder = sider.flatMap(s => s.bilde ? [Object.assign(new Image(), { src: `/bilder/${encodeURIComponent(s.bilde)}` })] : []); bilder.forEach(b => void b.decode().catch(() => {}));
+  const last = sider.flatMap(s => [s.bilde, ...s.bilder?.map(b => b.fil) ?? []]).filter(f => !!f).map(f => Object.assign(new Image(), { src: `/bilder/${encodeURIComponent(f!)}` })); last.forEach(b => void b.decode().catch(() => {}));
   let nr = -1, vist = new Set<number>(), antallSteg = 0, rydd = () => {}, visSteg = (_n: number, _straks: boolean) => {};
 
   function gaTil(i: number, ferdig: boolean) {

@@ -1,6 +1,6 @@
 import type { FrostRad, Historikk, Konfig, Medlemmer, RaaMedlem, Stasjon, Tur, Wrapped } from './typer.ts';
 import { velgTurer } from './turer.ts';
-import { grupper, lagTopplister, pristurer, rund, sum } from './topplister.ts';
+import { grupper, lagTopplister, maaltMaks, pristurer, rund, sum } from './topplister.ts';
 import { lagKudos } from './kudos.ts';
 import { lengsteFellestur } from './felles.ts';
 import { lagVaer, turvaer, Vaerarkiv } from './vaer.ts';
@@ -37,7 +37,8 @@ export function beregn({ raa, medlemmer, konfig: k, stasjoner, observasjoner, sy
     hamburgere: { antall: Math.round(kcal / k.hamburgerKcal), kcal: Math.round(kcal), turer: medKj.length },
     kudos: kudos.ut, kudosplott: lagPlott(turer, medlemmer), kudosmodell: modell.ut, utvikling: utvikling.ut, trening: lagTrening(raa, historikk, medlemmer, k, utvikling.kontroll.til), fellestur: felles.tur, vaer: vaer?.ut ?? null, varmekart: varmekart.ut,
   };
-  return { wrapped, kontroll: { turer: kontroll, priser: { med: pris.length, private: pris.filter(t => t.privat).length, pendling: k.priser.utelatPendling ? turer.filter(t => t.a.commute).length : 0 }, kudos: kudos.kontroll, kudosfunn: modell.funn, felles: felles.kontroll, utvikling: utvikling.kontroll, varmekart: varmekart.kontroll, vaer: vaer?.kontroll ?? null, vaerfasthet: vaer?.rang ?? [] } };
+  const wattfeil = [...grupper(turer, t => t.p).values()].flatMap(t => maaltMaks(t, k.watt).feil).map(t => ({ navn: t.navn, dag: t.dag, watt: t.a.max_watts! }));
+  return { wrapped, kontroll: { turer: kontroll, wattfeil, priser: { med: pris.length, private: pris.filter(t => t.privat).length, pendling: k.priser.utelatPendling ? turer.filter(t => t.a.commute).length : 0 }, kudos: kudos.kontroll, kudosfunn: modell.funn, felles: felles.kontroll, utvikling: utvikling.kontroll, varmekart: varmekart.kontroll, vaer: vaer?.kontroll ?? null, vaerfasthet: vaer?.rang ?? [] } };
 }
 export type Kontroll = ReturnType<typeof beregn>['kontroll'];
 

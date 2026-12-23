@@ -8,7 +8,7 @@ const klem = (x: number) => Math.min(1, Math.max(0, x)), myk = (x: number) => 1 
  * Tegneflate som er skarp på alle skjermer. tegn får framdriften for hvert steg, 0–1, og kalles bare mens noe beveger seg.
  * tider er sekunder per steg. Steg 0 starter av seg selv.
  */
-function flate(c: Ctx, sel: string, tider: number[], tegn: (g: CanvasRenderingContext2D, del: number[]) => void) {
+export function flate(c: Ctx, sel: string, tider: number[], tegn: (g: CanvasRenderingContext2D, del: number[]) => void) {
   const e = c.q<HTMLCanvasElement>(sel), g = e.getContext('2d')!, del = tider.map(() => 0), start: (number | null)[] = tider.map(() => null); let f = 0, naa = 0, ferdig = false;
   const mal = () => { const ny = Math.min(2.4, Math.max(1, document.querySelector('#scene')!.getBoundingClientRect().width / 1600 * devicePixelRatio)); if (ny === f) return false; f = ny; e.width = 1600 * f; e.height = 900 * f; return true; };
   const vis = () => { if (!f) mal(); g.setTransform(f, 0, 0, f, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, 1600, 900); tegn(g, del); };
@@ -70,7 +70,8 @@ const FUNN: Record<string, [string, string, string, string]> = {
   ukedag: ['Søndag eller onsdag?', 'Søndagsturen får flere kudos enn onsdagsturen.', 'Onsdagsturen får flere kudos enn søndagsturen.', kalender],
   emoji: ['Emoji i tittelen?', 'En emoji gir flere kudos.', 'En emoji gir færre kudos.', penn],
   pause: ['En uke siden sist?', 'Følgerne har savnet deg.', 'Ute av syne, ute av sinn.', kalender],
-  temperatur: ['Kaldt eller varmt?', 'Kuldegrader gir flere kudos enn sommervarme.', 'Sommervarme gir flere kudos enn kulde.', strek('M50 14a9 9 0 0 1 9 9v34a16 16 0 1 1-18 0V23a9 9 0 0 1 9-9ZM50 40v26')],
+  temperatur: ['Varmt eller kaldt?', 'Ingen poeng for å fryse. Samme tur får flere kudos i 18 grader enn i 2.', 'Det lønner seg å fryse. Samme tur får færre kudos i 18 grader enn i 2.', strek('M50 14a9 9 0 0 1 9 9v34a16 16 0 1 1-18 0V23a9 9 0 0 1 9-9ZM50 40v26')],
+  bilder: ['Ett bilde eller ingen?', 'Samme tur får flere kudos med ett bilde enn uten.', 'Samme tur får færre kudos med ett bilde enn uten.', strek('M14 32h18l8-12h20l8 12h18v50H14ZM50 42a14 14 0 1 0 .1 0Z')],
   pendling: ['Til og fra jobb?', 'Pendling får flere kudos enn andre turer.', 'Pendling får færre kudos enn andre turer.', klokke],
   rekorder: ['Mange Strava-rekorder?', 'Tjue rekorder gir flere kudos enn ingen.', 'Tjue rekorder gir færre kudos enn ingen.', strek('M30 16h40v22a20 20 0 0 1-40 0ZM30 24H16q0 18 16 20M70 24h14q0 18-16 20M50 58v16M34 84h32')],
 };
