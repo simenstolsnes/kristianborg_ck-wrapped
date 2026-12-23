@@ -27,6 +27,9 @@ export interface RaaMedlem {
 }
 /** Kilometer per dag i tidligere år, og sekunder per idrett og dag i fjor. Verken turer, steder eller navn lagres. */
 export interface Historikk { prefiks: string; utoverId: number; hentet: string; aar: number[]; dager: Record<string, number>; tid?: Record<string, Record<string, number>> }
+/** Én fil per medlem: data/raw/sacalobra/<PREFIKS>.json. watt er beste snitt i 5, 10, 20 og 30 minutter. */
+export interface RaaSegment { prefiks: string; utoverId: number; hentet: string; forsok: { dag: string; tid: number; watt: number | null }[]; turer: Record<string, { dag: string; watt: (number | null)[] } | null> }
+export interface Segmentvei { hentet: string; avstand: number[]; hoyde: number[]; punkter: number[][] }
 export interface Medlem { navn: string; med: boolean; folgere?: number | null; kudosnavn?: string[] }
 export type Medlemmer = Record<string, Medlem>;
 
@@ -71,6 +74,14 @@ export interface Wrapped {
     personer: { navn: string; km: number; prosent: number | null }[] } | null;
   /** Timer med all trening, i fjor (foer) og i år (naa) til samme dato. bytte gjelder dem som syklet mindre enn i fjor. */
   trening: { til: string; foer: number; naa: number; idretter: { navn: string; foer: number; naa: number }[]; bytte: { ryttere: number; tapt: number; annet: number } } | null;
+  /** Form og forventet tid opp Sa Calobra, raskest først. */
+  sacalobra: {
+    /** [x, y, andel av tiden i titusendeler] */ vei: number[][];
+    /** Typisk bom i sekunder, målt på forsøkene i år. */ bom: number | null;
+    /** Når alle som satte årets beste watt på selve forsøket, gjorde det samme dag. */ samme: { dag: string; antall: number } | null;
+    /** uker er beste eFTP hver uke i prosent av egen årsbeste, 0 uten watt. iAar er tiden i år. */
+    ryttere: { navn: string; dag: string; eftp: number; uker: number[]; tid: number; sikker: boolean; pers: number; iAar: number | null }[];
+  } | null;
   fellestur: { dato: string; km: number; hoydemeter: number; deltakere: string[] } | null;
   vaer: Vaerresultat | null;
   /** Antall turer per kartrute. Aldri hele ruter, navn, datoer eller koordinater. */

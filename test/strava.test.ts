@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { godkjenn, hent, lesRaa, medLaas, rydd, sjekk, type Oppsett } from '../src/hent.ts';
 import { hentHistorikk } from '../src/historikk.ts';
+import { hentSegment } from '../src/segment.ts';
 import { vask } from '../src/nokler.ts';
 import { tolkFeil } from '../src/strava.ts';
 import type { RaaMedlem } from '../src/typer.ts';
@@ -49,6 +50,13 @@ beforeEach(async () => {
       const alle = Array.from({ length: a.turer }, (_, i) => ({ ...akt({ id: a.id * 1000 + i, name: 'Hemmelig turnavn', kudos_count: 2, private: i === 0, start_date: `2026-06-${10 + i}T15:00:00Z`, start_date_local: `2026-06-${10 + i}T17:00:00Z` }), athlete: { id: a.id } }));
       return svar(200, alle.slice((side - 1) * per, side * per), h);
     }
+    // Segmentet: persen er bare synlig på selve turen, og én tur mangler wattstrøm.
+    const innsats = (i: number, tid: number, ar: number) => ({ activity: { id: a.id * 1000 + i }, segment: { id: konfig.sacalobra.segment }, start_date_local: `${ar}-03-12T10:00:00Z`, elapsed_time: tid, average_watts: 300, device_watts: true, name: 'Hemmelig turnavn' });
+    if (u.pathname.endsWith(`/segments/${konfig.sacalobra.segment}`)) return svar(200, { athlete_segment_stats: a.turer > 5 ? { effort_count: 2, pr_activity_id: a.id * 1000 + 1 } : { effort_count: 0, pr_activity_id: null } }, h);
+    if (u.pathname.includes('/segments/')) return svar(200, { distance: { data: [0, 100, 200] }, altitude: { data: [0, 7, 14] }, latlng: { data: [[1, 1], [1.1, 1.1], [1.2, 1.2]] } }, h);
+    if (u.pathname === '/api/segment_efforts') return svar(200, [innsats(0, 2000, 2025)], h);
+    if (/\/activities\/\d+$/.test(u.pathname)) return svar(200, { name: 'Hemmelig turnavn', segment_efforts: [innsats(1, 1900, 2026), { ...innsats(1, 60, 2026), segment: { id: 1 } }] }, h);
+    if (u.pathname.endsWith('/streams')) return u.pathname.includes(String(a.id * 1000 + 2)) ? svar(404, {}, h) : svar(200, { time: { data: Array.from({ length: 700 }, (_, i) => i) }, watts: { data: Array(700).fill(250) } }, h);
     if (a.utenKudos) return svar(404, {}, h);
     return svar(200, [{ firstname: 'Kari', lastname: 'N.', id: 9 }, { firstname: 'Per', lastname: 'O.' }], h);
   });
@@ -167,4 +175,14 @@ test('historikk lagrer bare kilometer per dag, og aldri for dem som er utelatt',
   const t = readFileSync(join(rot, 'data/raw/historikk/A.json'), 'utf8'), h = JSON.parse(t); expect(Object.keys(h).sort()).toEqual(['aar', 'dager', 'hentet', 'prefiks', 'tid', 'utoverId']); expect(h.aar).toEqual([2024, 2025, 2026]);
   expect(Object.keys(h.dager)).toHaveLength(5); expect(Object.keys(h.tid)).toEqual(['SykkelUte']); expect(Object.values(h.dager)).toEqual([40, 40, 40, 40, 40]); expect(t).not.toMatch(/latlng|polyline|abc|turnavn/);
   kall = []; await hentHistorikk(o); expect(kall).toEqual(['A /api/athlete']); naa += 8 * 86_400_000; expect(rydd(o)).toContain('A.json');
+});
+test('sacalobra henter forsøk og beste watt, fortsetter der den slapp og lagrer ikke wattstrømmen', async () => {
+  klargjor({ A: app('A', { turer: 6, kvote: 4 }), B: app('B'), C: app('C') }, ['C']);
+  expect(await hentSegment(o)).toBe(false); expect(ut).toMatch(/A +FEIL: Mangler årets turer/); await hent(o);
+  const f = join(rot, 'data/raw/strava/A.json'), m = raa('A'); writeFileSync(f, JSON.stringify({ ...m, aktiviteter: m.aktiviteter.map((a, i) => ({ ...a, device_watts: i !== 5 })) }));
+  kall = []; expect(await hentSegment(o)).toBe(true); expect(ut).toMatch(/A +OK, 2 forsøk, watt fra 4 turer/); expect(ut).toMatch(/B +OK, har ikke kjørt segmentet/); expect(kall.some(k => k.startsWith('C'))).toBe(false);
+  const t = readFileSync(join(rot, 'data/raw/sacalobra/A.json'), 'utf8'), r = JSON.parse(t); expect(r.forsok).toEqual([{ dag: '2025-03-12', tid: 2000, watt: 300 }, { dag: '2026-03-12', tid: 1900, watt: 300 }]);
+  expect(Object.values(r.turer).filter(Boolean)).toHaveLength(4); expect(r.turer[apper.A.id * 1000 + 2]).toBeNull(); expect(Object.values(r.turer)[0]).toEqual({ dag: '2026-06-10', watt: [250, 250, null, null] }); expect(t.length).toBeLessThan(900); expect(t).not.toMatch(/turnavn/);
+  kall = []; await hentSegment(o); expect(kall.filter(k => /activities\/\d+\/streams|segments\/\d+\/streams/.test(k))).toEqual([]);
+  naa += 8 * 86_400_000; expect(rydd(o)).toEqual(expect.arrayContaining(['A.json', 'vei.json'])); expect(existsSync(join(rot, 'data/raw/sacalobra/A.json'))).toBe(false);
 });

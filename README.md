@@ -76,6 +76,15 @@ node klubb.ts vis
 
 **Tidligere år** (`utvikling`, `endring` og `trening`): `node klubb.ts historikk` henter de tre foregående årene med samme regler for hva som teller. For kilometer lagres bare summen per dag. Alle årene regnes fram til samme dato, ellers ville et uferdig år sett dårligere ut. Tallene gjelder dagens medlemmer, også fra før de ble med i klubben. `trening` sammenligner timer med all trening i år og i fjor, fordelt på idrett. Der lagres bare tid per idrett og dag. `endring` rangerer kilometer per person mot i fjor, største nedgang først. Sidene vises ikke hvis noen mangler. Kjør `beregn` etterpå.
 
+**Sa Calobra** (`formtopp` og `sacalobra`): `node klubb.ts sacalobra` henter alle forsøkene på segmentet, og beste watt i 5, 10, 20 og 30 minutter fra årets turer med wattmåler, ute og inne. Kjør `hent` først. Bare de som har kjørt segmentet er med. Wattstrømmene lagres ikke.
+- Formen (eFTP) er det høyeste av 77,5 % av beste 5 min, 91 % av 10 min, 95 % av 20 min og 99 % av 30 min.
+- Hver rytter kalibreres mot sitt siste forsøk med målt watt fra i år eller i fjor. Mangler det, brukes formen rundt forsøket (`kalibreringDager` før og etter). Så regnes tiden opp høydeprofilen med årets beste eFTP. Kom årets beste watt på selve forsøket, brukes den ekte tiden.
+- `medvind` er antatt medvind i m/s for forsøk det året. Den brukes bare i kalibreringen.
+- «Ca.» står ved dem uten målt forsøk, og ved dem der 20 og 30 minutter ligger mer enn `maksSprik` under toppen.
+- Typisk bom er målt ved å skjule dagen for årets forsøk og anslå tiden fra resten av året. Kontrollrapporten viser grunnlaget for hver rytter.
+
+Innstillingene ligger under `sacalobra` i `konfig.json`. Kjør `beregn` etterpå.
+
 **Heatmapet** (`varmekart`) bygger på rutelinjene fra Strava. De ligger bare i `data/raw/`. `wrapped.json` får antall turer per kartrute, aldri hele ruter, navn eller startsteder. Reglene står i `konfig.json`:
 
 - `skjulMeter`: minst så mye skjules rundt start og slutt på hver tur. Midten av det skjulte området er flyttet tilfeldig, så den ikke peker på hjemmet.

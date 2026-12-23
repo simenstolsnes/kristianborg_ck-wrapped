@@ -7,5 +7,6 @@ import { varmekart } from './varmekart.ts';
 import { kudosmodell } from './kudosmodell.ts';
 import { utvikling } from './utvikling.ts';
 import { trening } from './trening.ts';
+import { sacalobra } from './sacalobra.ts';
 import { samlet } from './samlet.ts';
-export const sider: Side[] = [...aapning, ...varmekart, ...kudosmodell, ...utvikling, ...trening, ...lister, ...vaer, ...kudos, ...samlet];
+export const sider: Side[] = [...aapning, ...varmekart, ...kudosmodell, ...utvikling, ...trening, ...lister, ...vaer, ...kudos, ...sacalobra, ...samlet];

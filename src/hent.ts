@@ -270,7 +270,7 @@ export function rydd(o: Oppsett, alt = false): string[] {
     } catch { return o.m.naa() - statSync(f).mtimeMs; }
   };
   const raw = join(o.data, 'raw'), slettet: string[] = [];
-  for (const f of [...jsonfiler(raw), ...jsonfiler(join(raw, 'strava')), ...jsonfiler(join(raw, 'historikk')), ...jsonfiler(join(o.data, 'pagaar')), join(o.data, 'wrapped.json'), join(o.data, 'kontrollrapport.md')]) {
+  for (const f of [...jsonfiler(raw), ...jsonfiler(join(raw, 'strava')), ...['historikk', 'sacalobra', 'segment'].flatMap(m => jsonfiler(join(raw, m))), ...jsonfiler(join(o.data, 'pagaar')), join(o.data, 'wrapped.json'), join(o.data, 'kontrollrapport.md')]) {
     if (existsSync(f) && (alt || alder(f) > HOLDBARHET)) { rmSync(f); slettet.push(basename(f)); }
   }
   return slettet;

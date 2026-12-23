@@ -53,15 +53,15 @@ await p.close();
 if (process.argv.includes('--fart')) { console.log(maalt.join(', ')); console.log(feil.join('\n') || 'Alle sidebyttene er raske.'); process.exit(feil.length ? 1 : 0); }
 
 // Forlengs mot baklengs. Sidene med evig bevegelse sammenlignes bare på tekst.
-const lengst = await (async () => { const q = await ny(); for (let i = 0; i < antall; i++) { if ((await sett(q)).id === 'lengst') { await q.close(); return i; } await q.keyboard.press('ArrowDown'); } return -1; })();
-const evig = ['apning', 'kilometer', 'klubbvaer', 'allvaer', 'feltet', 'toppfart'], ko = Array.from({ length: antall }, (_, i) => i).sort((x, y) => Number(y === lengst) - Number(x === lengst));
+const LANGE = ['lengst', 'sacalobra'], lange = await (async () => { const q = await ny(), l: number[] = []; for (let i = 0; i < antall; i++) { if (LANGE.includes((await sett(q)).id)) l.push(i); await q.keyboard.press('ArrowDown'); } await q.close(); return l; })();
+const evig = ['apning', 'kilometer', 'klubbvaer', 'allvaer', 'feltet', 'toppfart'], ko = Array.from({ length: antall }, (_, i) => i).sort((x, y) => Number(lange.includes(y)) - Number(lange.includes(x)));
 await Promise.all([1, 2, 3, 4, 5, 6, 7, 8].map(async () => {
   const q = await ny();
   for (let i = ko.shift(); i !== undefined; i = ko.shift()) {
     await q.keyboard.press('Home'); for (let j = 0; j < i; j++) await q.keyboard.press('ArrowDown');
     let s = await sett(q);
     for (;;) {
-      await q.waitForTimeout(s.id === 'lengst' ? 21_500 : 3900); s = await sett(q);
+      await q.waitForTimeout(LANGE.includes(s.id) ? 21_500 : 3900); s = await sett(q);
       if (s.igjen) feil.push(`${s.id} ${s.steg}: ${s.igjen} animasjoner ble ikke ferdige`);
       const [a, t] = s.steg.split('/'); if (a === t) break; await q.keyboard.press('Space');
     }

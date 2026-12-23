@@ -1,4 +1,4 @@
-import type { FrostRad, Historikk, Konfig, Medlemmer, RaaMedlem, Stasjon, Tur, Wrapped } from './typer.ts';
+import type { FrostRad, Historikk, Konfig, Medlemmer, RaaMedlem, RaaSegment, Segmentvei, Stasjon, Tur, Wrapped } from './typer.ts';
 import { velgTurer } from './turer.ts';
 import { grupper, lagTopplister, maaltMaks, pristurer, rund, sum } from './topplister.ts';
 import { lagKudos } from './kudos.ts';
@@ -8,11 +8,12 @@ import { lagKudosmodell, lagPlott } from './kudosmodell.ts';
 import { lagVarmekart } from './varmekart.ts';
 import { lagUtvikling } from './historikk.ts';
 import { lagTrening } from './trening.ts';
+import { lagSacalobra } from './sacalobra.ts';
 import { DOGN } from './tid.ts';
 
-export interface Inndata { raa: RaaMedlem[]; medlemmer: Medlemmer; konfig: Konfig; stasjoner: Stasjon[]; observasjoner: FrostRad[]; syntetisk: boolean; naa: string; historikk?: Historikk[] }
+export interface Inndata { raa: RaaMedlem[]; medlemmer: Medlemmer; konfig: Konfig; stasjoner: Stasjon[]; observasjoner: FrostRad[]; syntetisk: boolean; naa: string; historikk?: Historikk[]; segment?: { raa: RaaSegment[]; vei: Segmentvei | null } }
 
-export function beregn({ raa, medlemmer, konfig: k, stasjoner, observasjoner, syntetisk, naa, historikk = [] }: Inndata) {
+export function beregn({ raa, medlemmer, konfig: k, stasjoner, observasjoner, syntetisk, naa, historikk = [], segment }: Inndata) {
   const { turer, kontroll } = velgTurer(raa, medlemmer, k);
   if (!turer.length) throw new Error('Ingen turer å regne på. Sjekk at medlemmer.json har noen med «med»: true, og at data er hentet.');
   const til = k.periode.til && k.periode.til < naa.slice(0, 10) ? k.periode.til : naa.slice(0, 10);
@@ -23,6 +24,7 @@ export function beregn({ raa, medlemmer, konfig: k, stasjoner, observasjoner, sy
   const arkiv = stasjoner.length ? new Vaerarkiv(stasjoner, observasjoner) : null, vaer = arkiv ? lagVaer(turer, arkiv, k.periode.fra, til, k) : null;
   const modell = lagKudosmodell(turer, k, t => arkiv && turvaer(t, arkiv, k.vaer));
   const utvikling = lagUtvikling(turer, raa, historikk, medlemmer, k.aar, til);
+  const sacalobra = lagSacalobra(segment?.raa ?? [], segment?.vei ?? null, medlemmer, k, til);
   const varmekart = lagVarmekart(turer, k.varmekart);
   const km = sum(turer, t => t.km), hm = sum(turer, t => t.hm);
   const private_ = turer.filter(t => t.privat).length, medKj = turer.filter(t => (t.a.kilojoules ?? 0) > 0);
@@ -35,10 +37,10 @@ export function beregn({ raa, medlemmer, konfig: k, stasjoner, observasjoner, sy
     klokka: klokka(turer), lopet: lopet(turer, k.periode.fra, til), topplister: lister, klubbfart,
     private: { turer: private_, andel: Math.round(100 * private_ / turer.length) },
     hamburgere: { antall: Math.round(kcal / k.hamburgerKcal), kcal: Math.round(kcal), turer: medKj.length },
-    kudos: kudos.ut, kudosplott: lagPlott(turer, medlemmer), kudosmodell: modell.ut, utvikling: utvikling.ut, trening: lagTrening(raa, historikk, medlemmer, k, utvikling.kontroll.til), fellestur: felles.tur, vaer: vaer?.ut ?? null, varmekart: varmekart.ut,
+    kudos: kudos.ut, kudosplott: lagPlott(turer, medlemmer), kudosmodell: modell.ut, utvikling: utvikling.ut, trening: lagTrening(raa, historikk, medlemmer, k, utvikling.kontroll.til), sacalobra: sacalobra.ut, fellestur: felles.tur, vaer: vaer?.ut ?? null, varmekart: varmekart.ut,
   };
   const wattfeil = [...grupper(turer, t => t.p).values()].flatMap(t => maaltMaks(t, k.watt).feil).map(t => ({ navn: t.navn, dag: t.dag, watt: t.a.max_watts! }));
-  return { wrapped, kontroll: { turer: kontroll, wattfeil, priser: { med: pris.length, private: pris.filter(t => t.privat).length, pendling: k.priser.utelatPendling ? turer.filter(t => t.a.commute).length : 0 }, kudos: kudos.kontroll, kudosfunn: modell.funn, felles: felles.kontroll, utvikling: utvikling.kontroll, varmekart: varmekart.kontroll, vaer: vaer?.kontroll ?? null, vaerfasthet: vaer?.rang ?? [] } };
+  return { wrapped, kontroll: { turer: kontroll, wattfeil, priser: { med: pris.length, private: pris.filter(t => t.privat).length, pendling: k.priser.utelatPendling ? turer.filter(t => t.a.commute).length : 0 }, kudos: kudos.kontroll, kudosfunn: modell.funn, felles: felles.kontroll, utvikling: utvikling.kontroll, sacalobra: sacalobra.kontroll, varmekart: varmekart.kontroll, vaer: vaer?.kontroll ?? null, vaerfasthet: vaer?.rang ?? [] } };
 }
 export type Kontroll = ReturnType<typeof beregn>['kontroll'];
 

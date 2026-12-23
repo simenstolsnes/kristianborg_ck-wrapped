@@ -14,6 +14,7 @@
   "fellestur": { "minutter": 15, "meter": 500, "avvik": 0.15 },
   "kudosmodell": { "minTurer": 200, "vist": 8, "minTreff": 0.1, "omkamper": 24, "minStabil": 0.9, "minEffekt": 10, "maksUten": 5 },
   "varmekart": { "skjulMeter": 500, "minRyttere": 1, "minTurer": 5, "maksOmraader": 5, "faste": ["bergen", "oslo", "kristiansand", "mallorca"] },
+  "sacalobra": { "segment": 653262, "medvind": { "2025": 1 }, "kalibreringDager": { "2025": 31, "2026": 45 }, "maksSprik": 0.1 },
   "hamburgerKcal": 528,
   "hjemsted": { "navn": "Bergen", "lat": 60.3913, "lng": 5.3221, "moh": 10, "radiusKm": 20 },
   "vaer": {

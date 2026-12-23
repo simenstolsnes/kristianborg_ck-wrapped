@@ -18,6 +18,10 @@ it('henger sammen på tvers av sidene', () => {
   expect(w.utvikling!.aar.map(a => a.aar)).toEqual([2023, 2024, 2025, 2026]); expect(Math.abs(w.utvikling!.aar[3].km - w.sum.km)).toBeLessThanOrEqual(1);
   expect(w.fellestur!.dato).toBe('2026-06-13'); expect(w.vaer!.allvaer.length).toBeGreaterThan(0); expect(w.vaer!.finvaer.length).toBeGreaterThan(0);
 });
+it('har Sa Calobra med alle slags ryttere', () => {
+  const s = w.sacalobra!, tider = s.ryttere.map(r => r.tid); expect(tider).toEqual([...tider].sort((a, b) => a - b)); expect(s.ryttere.some(r => !r.sikker)).toBe(true); expect(s.ryttere.some(r => r.iAar === null)).toBe(true);
+  expect(s.samme!.dag).toBe('2026-03-12'); expect(s.ryttere.every(r => r.uker.includes(100) && r.tid > 1000 && r.tid < 6000)).toBe(true); expect(JSON.stringify(s)).not.toMatch(/tyngde|masse|kg/);
+});
 it('lekker verken startsted, ID-er eller utelatte medlemmer', () => {
   // Plottet har turer på 60,3 km, som ligner en breddegrad. Det sjekkes for seg: bare tallpar, aldri tekst.
   const { kudosplott, ...resten } = w; expect(kudosplott!.punkter.every(p => p.length === 2 && p.every(Number.isFinite))).toBe(true); expect(Object.keys(kudosplott!).sort()).toEqual(['linje', 'punkter', 'r']);

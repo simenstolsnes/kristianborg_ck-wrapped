@@ -32,6 +32,8 @@
     { "id": "utvikling", "paa": true },
     { "id": "endring", "paa": true },
     { "id": "trening", "paa": true },
+    { "id": "formtopp", "paa": true },
+    { "id": "sacalobra", "paa": true },
     { "id": "feltet", "paa": true },
     { "id": "kuriosa", "paa": false }
   ]

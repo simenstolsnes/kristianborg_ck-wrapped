@@ -16,7 +16,7 @@ const url = await startVisning(rot, data, Number(v.port ?? 5190));
 const konfig = JSON.parse(readFileSync(join(rot, 'sider.config.json'), 'utf8')); konfig.sider.forEach((s: { paa: boolean }) => { s.paa = true; });
 const ider: string[] = konfig.sider.map((s: { id: string }) => s.id);
 const b = await chromium.launch({ channel: 'msedge' });
-const feil: string[] = [], ko = (v.sider?.split(',') ?? [...ider]).sort((x, y) => Number(y === 'lengst') - Number(x === 'lengst')); // Den lengste siden først.
+const LANGE = ['lengst', 'sacalobra'], feil: string[] = [], ko = (v.sider?.split(',') ?? [...ider]).sort((x, y) => Number(LANGE.includes(y)) - Number(LANGE.includes(x))); // De lengste sidene først.
 
 const sjekk = () => {
   const ut: string[] = [], scene = document.querySelector('#scene')!, k = scene.getBoundingClientRect().width / 1600, side = document.querySelector('.side:last-of-type')!, bokser: { t: string; e: Element; r: DOMRect }[] = [];
@@ -56,7 +56,7 @@ async function arbeider() {
     await s.waitForFunction(() => document.querySelector<HTMLElement>('#scene')?.dataset.side, null, { timeout: 20000 });
     if (await s.getAttribute('#scene', 'data-side') !== id) { if (!mangler.includes(id)) feil.push(`${id}: siden ble hoppet over`); continue; }
     if (mangler.includes(id)) feil.push(`${id}: siden skulle vært hoppet over`);
-    await s.waitForTimeout(id === 'lengst' ? 21500 : 4500);
+    await s.waitForTimeout(LANGE.includes(id) ? 21500 : 4500);
     const antall = Number((await s.getAttribute('#scene', 'data-framdrift'))!.split('/')[1]);
     for (let i = 0; i <= antall; i++) {
       if (i) { await s.keyboard.press('Space'); await s.waitForTimeout(i === antall || id === 'raskest' || id === 'varmekart' ? 3600 : 1300); }

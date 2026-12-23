@@ -1,4 +1,4 @@
-import type { Aktivitet, FrostRad, Konfig, Kudosgiver, Medlemmer, RaaMedlem, Stasjon, Historikk } from './typer.ts';
+import type { Aktivitet, FrostRad, Konfig, Kudosgiver, Medlemmer, RaaMedlem, Stasjon, Historikk, RaaSegment, Segmentvei } from './typer.ts';
 import { ELEMENT } from './vaer.ts';
 import { DOGN, TIME, oslo, osloTilUtc } from './tid.ts';
 import { tilfeldig } from './tilfeldig.ts';
@@ -167,5 +167,16 @@ export function lagSyntetisk(konfig: Konfig, til: string) {
     if (i !== 9) for (const y of aar) dager[`${y}-12-29`] = 40;
     return { prefiks: m.prefiks, utoverId: m.utoverId, hentet: m.hentet, aar, dager, tid: tider.get(m.prefiks) ?? {} };
   });
-  return { historikk, medlemmer, raa: [...raa.values()], stasjoner: SYNTETISKE_STASJONER, observasjoner };
+  // Sa Calobra: en oppdiktet vei med svinger, og forsøk med og uten wattmåler.
+  const w = tilfeldig(31), vei: Segmentvei = { hentet: `${til}T12:00:00Z`, avstand: [], hoyde: [], punkter: [] };
+  for (let i = 0; i <= 360; i++) { const u = i / 360; vei.avstand.push(9400 * u); vei.hoyde.push(50 + 660 * u + 6 * Math.sin(u * 20)); vei.punkter.push([10 + .02 * u + .003 * Math.sin(u * 31), 20 + .024 * u + .004 * Math.cos(u * 23) - .004]); }
+  const segment: RaaSegment[] = FOLK.filter(f => f[2]).map((f, i) => {
+    const grunn = f[6] || 190 + 8 * i, turer: RaaSegment['turer'] = {}, sykkel = raa.get(f[0])!.aktiviteter.filter(a => /Ride$/.test(a.sport_type) && a.id > 9_000_000_000);
+    for (const a of sykkel) { const x = grunn * (.75 + .5 * w()); turer[a.id] = { dag: a.start_date_local.slice(0, 10), watt: [1.36 * x, 1.17 * x, 1.09 * x, 1.03 * x] }; }
+    const tid = Math.round(1850 + 95 * i + 60 * w()), iAar = i % 3 !== 2, dag = `${konfig.aar}-03-12`, topp = i % 5 === 0, forsok = [{ dag: `${konfig.aar - 1}-03-30`, tid: tid + (i % 2 ? -70 : 80), watt: i === 11 ? null : grunn * 1.25 }];
+    if (iAar) { const watt = grunn * (topp ? 1.4 : 1.3); forsok.push({ dag, tid, watt: i === 4 ? null : watt }); if (i !== 4) turer[i] = { dag, watt: [1.05 * watt, 1.03 * watt, 1.01 * watt, watt] }; }
+    if (i === 11) turer[i] = { dag: `${konfig.aar - 1}-04-10`, watt: [1.4 * grunn, 1.2 * grunn, 1.1 * grunn, null] };
+    return { prefiks: f[0], utoverId: raa.get(f[0])!.utoverId, hentet: `${til}T12:00:00Z`, forsok, turer };
+  });
+  return { segment: { raa: segment, vei }, historikk, medlemmer, raa: [...raa.values()], stasjoner: SYNTETISKE_STASJONER, observasjoner };
 }
