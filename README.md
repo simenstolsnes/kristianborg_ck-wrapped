@@ -74,6 +74,8 @@ node klubb.ts vis
 
 `vaer` sender bare stasjons-ID-er og hele kvartaler til Frost, aldri steder eller tidspunkter for turer. Kjør den på nytt hvis du henter flere medlemmer.
 
+**Tidligere år** (`utvikling`, `endring` og `trening`): `node klubb.ts historikk` henter de tre foregående årene med samme regler for hva som teller. For kilometer lagres bare summen per dag. Alle årene regnes fram til samme dato, ellers ville et uferdig år sett dårligere ut. Tallene gjelder dagens medlemmer, også fra før de ble med i klubben. `trening` sammenligner timer med all trening i år og i fjor, fordelt på idrett. Der lagres bare tid per idrett og dag. `endring` rangerer kilometer per person mot i fjor, største nedgang først. Sidene vises ikke hvis noen mangler. Kjør `beregn` etterpå.
+
 **Heatmapet** (`varmekart`) bygger på rutelinjene fra Strava. De ligger bare i `data/raw/`. `wrapped.json` får antall turer per kartrute, aldri hele ruter, navn eller startsteder. Reglene står i `konfig.json`:
 
 - `skjulMeter`: minst så mye skjules rundt start og slutt på hver tur. Midten av det skjulte området er flyttet tilfeldig, så den ikke peker på hjemmet.
@@ -82,6 +84,15 @@ node klubb.ts vis
 - Private turer er aldri med, og rutelinjene deres lagres ikke.
 
 Utsnittet utvides automatisk til det dekker nesten alle veiene som vises, opptil 2,2 ganger minste bredde. Områdene er definert i `kart/lag-kart.py`. Kjør `python kart/lag-kart.py` hvis du endrer dem (krever cartopy og geopandas). Kystlinjene er fra Natural Earth.
+
+**Kudosanalysen** (`kudosplott`, `kudosmodell` og `kudosfunn`) trener en liten maskinlæringsmodell lokalt når du kjører `beregn`. Den består av 220 små beslutningstrær som retter opp hverandres feil.
+
+- Hver tur sammenlignes med rytterens egne turer, så antall følgere ikke avgjør.
+- Treffsikkerheten måles på turer modellen ikke har sett. Er den for lav (`minTreff`), vises ikke sidene.
+- Hvor mye hver faktor trekker opp eller ned, er regnet ut med Shapley-verdier.
+- En overraskelse vises bare hvis den går samme vei i minst 90 % av omkampene (`minStabil`), der modellen trenes på nytt med tilfeldig trukne ryttere.
+- Turnavnet lagres aldri. `hent` lagrer bare lengden, om det har emoji, og om det ser ut til å være skrevet selv.
+- `wrapped.json` får bare prikker uten navn og dato. Private turer og turer uten kudos er ikke med. De siste er trolig skjult fra feeden.
 
 `data/kontrollrapport.md` viser tallene bak hver side, hva som er fjernet, hvor mange turer som fikk værdata, og avstanden til stasjonene. Den advarer hvis været er ukjent for mer enn 20 % av turene.
 

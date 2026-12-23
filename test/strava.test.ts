@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { godkjenn, hent, lesRaa, medLaas, rydd, sjekk, type Oppsett } from '../src/hent.ts';
+import { hentHistorikk } from '../src/historikk.ts';
 import { vask } from '../src/nokler.ts';
 import { tolkFeil } from '../src/strava.ts';
 import type { RaaMedlem } from '../src/typer.ts';
@@ -160,3 +161,10 @@ test('hele løpet fra kommandolinjen', async () => {
   expect(await kjor('hent')).toBe(0); expect(await kjor('beregn')).toBe(0); expect(JSON.parse(readFileSync(join(rot, 'data/wrapped.json'), 'utf8')).sum.turer).toBe(10);
   expect(readFileSync(join(rot, 'data/wrapped.json'), 'utf8')).not.toContain('60.39'); expect(await kjor('rydd', '--alt')).toBe(0); expect(existsSync(join(rot, 'data/raw/strava/A.json'))).toBe(false); expect(existsSync(join(rot, 'data/.laas'))).toBe(false);
 }, 20_000);
+test('historikk lagrer bare kilometer per dag, og aldri for dem som er utelatt', async () => {
+  klargjor({ A: app('A', { kvote: 3 }), B: app('B') }, ['B']); o = { ...o, konfig: { ...konfig, aar: 2027 } };
+  expect(await hentHistorikk(o)).toBe(true); expect(kall.some(k => k.startsWith('B'))).toBe(false); expect(ut).toMatch(/A +OK, 5 av \d+/);
+  const t = readFileSync(join(rot, 'data/raw/historikk/A.json'), 'utf8'), h = JSON.parse(t); expect(Object.keys(h).sort()).toEqual(['aar', 'dager', 'hentet', 'prefiks', 'tid', 'utoverId']); expect(h.aar).toEqual([2024, 2025, 2026]);
+  expect(Object.keys(h.dager)).toHaveLength(5); expect(Object.keys(h.tid)).toEqual(['SykkelUte']); expect(Object.values(h.dager)).toEqual([40, 40, 40, 40, 40]); expect(t).not.toMatch(/latlng|polyline|abc|turnavn/);
+  kall = []; await hentHistorikk(o); expect(kall).toEqual(['A /api/athlete']); naa += 8 * 86_400_000; expect(rydd(o)).toContain('A.json');
+});

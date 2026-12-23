@@ -31,7 +31,7 @@ export interface Ctx {
   /** Teller opp fra 60 %, eller fra «fra», og er skjult til den starter. Viser aldri 0 først. Sluttallet står alltid igjen, også når siden forlates. */
   tell(el: Element, n: number, o?: { d?: number; fra?: number; vent?: number; tid?: number; etter?: string }): void;
   anim(el: Element, fra: Keyframe | Keyframe[], ms: number, vent?: number, easing?: string): void;
-  /** Kjøres når avsløring n vises. straks = true hopper rett til slutten. */
+  /** Kjøres når avsløring n vises. straks = true hopper rett til slutten. n = 0 kjøres bare når siden åpnes ferdig vist, altså bakover. */
   steg(n: number, f: (straks: boolean) => void): void;
 }
 export interface Side { id: string; /** Lys høyre halvdel på mørk side. */ delt?: boolean; tema: 'gronn' | 'natt' | 'dyp' | 'mint' | 'hvit'; kanVises?(d: Wrapped): boolean; html(c: Pick<Ctx, 'd' | 'bilde'>): string; start?(c: Ctx): void }

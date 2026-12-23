@@ -30,10 +30,10 @@ export function korrelasjon(x: number[], y: number[]): number {
 }
 
 export function lagKudos(alle: Tur[], raa: RaaMedlem[], medlemmer: Medlemmer, minTurer: number) {
-  const turer = alle.filter(t => !t.privat); // Private turer kan ikke få kudos.
+  const turer = alle.filter(t => !t.privat); // Gjelder alt under, også totalen. Noen private turer har kudos fra før de ble skjult.
   const snitt = (l: Tur[]) => l.length ? sum(l, t => t.a.kudos_count) / l.length : 0;
   const per = [...grupper(turer, t => t.p).entries()];
-  const total = sum(alle, t => t.a.kudos_count);
+  const total = sum(turer, t => t.a.kudos_count);
 
   const klasser = ([['Under 30 km', 0, 30], ['30–60 km', 30, 60], ['60–100 km', 60, 100], ['Over 100 km', 100, Infinity]] as const)
     .map(([navn, fra, til]) => { const l = turer.filter(t => t.km >= fra && t.km < til); return { navn, snitt: rund(snitt(l), 1), turer: l.length }; });

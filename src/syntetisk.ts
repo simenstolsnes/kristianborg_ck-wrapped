@@ -1,4 +1,4 @@
-import type { Aktivitet, FrostRad, Konfig, Kudosgiver, Medlemmer, RaaMedlem, Stasjon } from './typer.ts';
+import type { Aktivitet, FrostRad, Konfig, Kudosgiver, Medlemmer, RaaMedlem, Stasjon, Historikk } from './typer.ts';
 import { ELEMENT } from './vaer.ts';
 import { DOGN, TIME, oslo, osloTilUtc } from './tid.ts';
 import { tilfeldig } from './tilfeldig.ts';
@@ -139,13 +139,33 @@ export function lagSyntetisk(konfig: Konfig, til: string) {
 
   // Kudos: flere følgere, lengre turer og bilder gir flere.
   const givere: Kudosgiver[] = FOLK.map(f => { const n = f[1].split(' '); return { firstname: n.slice(0, -1).join(' '), lastname: n.at(-1)![0] + '.' }; });
-  const giverlyst = FOLK.map(() => .15 + .6 * r());
+  const giverlyst = FOLK.map(() => .15 + .6 * r()), z = tilfeldig(99);
   for (const f of FOLK) for (const a of raa.get(f[0])!.aktiviteter) {
     if (a.private || a.name === 'Dublett') continue;
     const intern = givere.filter((_, i) => FOLK[i][0] !== f[0] && r() < giverlyst[i]);
-    const andre = Math.max(0, Math.round((f[7] ?? 90) * (.02 + a.distance / 1000 * .0009) * (a.total_photo_count ? 1.35 : 1) + N(0, 2)));
+    const egen = z() < .4; a.tittel = { tegn: 8 + Math.floor(30 * z() ** 2), emoji: z() < .08, egen }; a.achievement_count = Math.floor(20 * z() ** 3); a.workout_type = z() < .02 ? 11 : 10;
+    const andre = Math.max(0, Math.round((f[7] ?? 90) * (.02 + a.distance / 1000 * .0009) * (a.total_photo_count ? 1.35 : 1) * (egen ? 1.35 : 1) * (a.start_date < '2026-06' ? 1.25 : 1) * (a.sport_type === 'Ride' ? 1 : .7) + N(0, 2)));
     a.kudos_count = intern.length + andre; a.comment_count = r() < .3 ? 1 + Math.floor(3 * r()) : 0;
     raa.get(f[0])!.kudos![a.id] = [...intern, ...Array.from({ length: andre }, () => ({ firstname: 'Ekstern', lastname: 'X.' }))];
   }
-  return { medlemmer, raa: [...raa.values()], stasjoner: SYNTETISKE_STASJONER, observasjoner };
+  // Annen trening i år, og tid per idrett i fjor.
+  const v = tilfeldig(55), ANNET: [string, number, number][] = [['Run', 34, 22], ['WeightTraining', 30, 12], ['NordicSki', 14, 17], ['Hike', 10, 9], ['Walk', 12, 8], ['Swim', 5, 7], ['VirtualRide', 9, 14], ['Padel', 8, 0], ['Yoga', 2, 3], ['Kitesurf', 1, 1]], tider = new Map<string, Record<string, Record<string, number>>>();
+  [...raa.values()].forEach((m, i) => {
+    const mal = m.aktiviteter[0], tid: Record<string, Record<string, number>> = { SykkelUte: {} }; if (!mal) return;
+    ANNET.forEach(([type, naa, foer], j) => {
+      for (let n = 0; n < Math.round(naa * (.5 + v())); n++) { const dag = new Date(Date.UTC(konfig.aar, 0, 1 + Math.floor(v() * 354), 5, n % 9)).toISOString().slice(0, 19) + 'Z'; m.aktiviteter.push({ ...mal, id: 9e9 + i * 1e5 + j * 1e3 + n, name: 'Annet', sport_type: type, type, distance: 0, moving_time: Math.round(1800 + 3600 * v()), total_elevation_gain: 0, start_date: dag, start_date_local: dag, start_latlng: [], map: { summary_polyline: null }, kudos_count: 0, commute: false, private: false, kilojoules: undefined }); }
+      const s = type === 'VirtualRide' ? 'SykkelInne' : type; tid[s] = {}; for (let n = 0; n < Math.round(foer * (.5 + v())); n++) tid[s][new Date(Date.UTC(konfig.aar - 1, 0, 1 + Math.floor(v() * 354))).toISOString().slice(0, 10)] = Math.round(1800 + 3600 * v());
+    });
+    for (const a of m.aktiviteter) if (konfig.typer.includes(a.sport_type)) { const d = `${konfig.aar - 1}${a.start_date_local.slice(4, 10)}`; tid.SykkelUte[d] = (tid.SykkelUte[d] ?? 0) + Math.round(a.moving_time * (i % 3 ? 1.35 : .9)); }
+    tider.set(m.prefiks, tid);
+  });
+  // Tidligere år: samme mønster som i år, med ulikt nivå. Noen kom til underveis, én er ny i år, og noen går opp mens andre går ned.
+  const nivaa: Record<number, number> = { [konfig.aar - 3]: .72, [konfig.aar - 2]: .95, [konfig.aar - 1]: 1.16 }, h = tilfeldig(77);
+  const historikk: Historikk[] = [...raa.values()].map((m, i) => {
+    const dager: Record<string, number> = {}, aar = Object.keys(nivaa).map(Number);
+    for (const a of m.aktiviteter) if (konfig.typer.includes(a.sport_type) && !a.trainer) for (const y of aar) if (i !== 9 && !(i % 7 === 6 && y < konfig.aar - 1)) { const dag = `${y}${a.start_date_local.slice(4, 10)}`; dager[dag] = (dager[dag] ?? 0) + Math.round(a.distance * nivaa[y] * (y === konfig.aar - 1 ? [.7, 1.5, 1, .85][i % 4] : 1) * (.8 + .4 * h())) / 1000; }
+    if (i !== 9) for (const y of aar) dager[`${y}-12-29`] = 40;
+    return { prefiks: m.prefiks, utoverId: m.utoverId, hentet: m.hentet, aar, dager, tid: tider.get(m.prefiks) ?? {} };
+  });
+  return { historikk, medlemmer, raa: [...raa.values()], stasjoner: SYNTETISKE_STASJONER, observasjoner };
 }

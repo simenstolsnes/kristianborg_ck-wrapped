@@ -34,7 +34,7 @@ export async function medLaas<T>(data: string, f: () => Promise<T>): Promise<T> 
 }
 
 /** Hvem vi har lov til å hente. Uten medlemmer.json (på medlemmets egen maskin) må --medlem oppgis. */
-function velgMedlemmer(o: Oppsett, bare?: string): { nokler: Nokler[]; ikkeMed: [string, string][]; utenNokler: string[] } {
+export function velgMedlemmer(o: Oppsett, bare?: string): { nokler: Nokler[]; ikkeMed: [string, string][]; utenNokler: string[] } {
   const alle = lesNokler(o.rot), fil = join(o.rot, 'medlemmer.json');
   const liste = existsSync(fil) ? les<Medlemmer>(fil) : null;
   if (!liste && !bare) throw new Error('Fant ikke medlemmer.json. Bruk --medlem hvis du bare skal hente deg selv.');
@@ -49,13 +49,13 @@ function velgMedlemmer(o: Oppsett, bare?: string): { nokler: Nokler[]; ikkeMed: 
   return { nokler: [...alle.values()].filter(k => med(k.prefiks)), ikkeMed: [...alle.keys()].filter(p => !med(p)).map(p => [p, liste![p] ? 'Utelatt, «med» er ikke true i medlemmer.json' : 'UTELATT: har nøkler i .env, men står ikke i medlemmer.json']), utenNokler: Object.keys(liste!).filter(p => med(p) && !alle.has(p)) };
 }
 
-const settId = (lager: Tokenlager, p: string, id: number) => { const l = lager.hent(p); if (l && l.utoverId !== id) lager.lagre(p, { ...l, utoverId: id }); };
+export const settId = (lager: Tokenlager, p: string, id: number) => { const l = lager.hent(p); if (l && l.utoverId !== id) lager.lagre(p, { ...l, utoverId: id }); };
 export function likeKontoer(ider: Map<string, number>): string[][] {
   const g = new Map<number, string[]>();
   for (const [p, id] of ider) g.set(id, [...(g.get(id) ?? []), p]);
   return [...g.values()].filter(x => x.length > 1).map(x => x.sort());
 }
-function tabell(rader: [string, string][]): string {
+export function tabell(rader: [string, string][]): string {
   const b = Math.max(6, ...rader.map(r => r[0].length));
   return [['Medlem', 'Status'], ...rader].map(([a, s]) => `  ${a.padEnd(b)}  ${s}`).join('\n');
 }
@@ -123,9 +123,9 @@ export async function godkjenn(o: Oppsett, bare: string, port = 8721): Promise<v
   });
 }
 
-type Rapport = Map<string, string>;
+export type Rapport = Map<string, string>;
 /** Kjører jobbene side om side. Når et medlem går tom for kvote, går vi videre til neste og kommer tilbake. */
-async function medKvote(o: Oppsett, jobber: Map<string, () => Promise<void>>, feil: Rapport): Promise<void> {
+export async function medKvote(o: Oppsett, jobber: Map<string, () => Promise<void>>, feil: Rapport): Promise<void> {
   const ko = [...jobber].map(([p, f]) => ({ p, f, klarFra: 0 }));
   let pa = 0;
   const arbeider = async () => {
@@ -146,6 +146,12 @@ async function medKvote(o: Oppsett, jobber: Map<string, () => Promise<void>>, fe
   await Promise.all(Array.from({ length: Math.min(4, ko.length) }, arbeider));
 }
 
+/** Navn som Strava og sykkelcomputere lager selv, som «Morning Ride», «Sykkeltur på ettermiddagen» og «Bergen Landeveissykling». */
+const AUTONAVN = /^(morning|lunch|afternoon|evening|night)\b.*\b(ride|activity|workout)$|^(morgen|formiddag|lunsj|ettermiddag|kveld|natt)\S*( \S+){0,3}$|^(\S*sykkeltur|\S*sykling)\b.*(morgen|formiddag|lunsj|ettermiddag|kveld|natt)\S*$|(cycling|biking|sykling)$/i;
+export function tittel(navn: string): NonNullable<Aktivitet['tittel']> {
+  const n = (navn ?? '').trim();
+  return { tegn: [...n].length, emoji: /\p{Extended_Pictographic}/u.test(n), egen: !!n && !AUTONAVN.test(n) };
+}
 /** Bare feltene vi bruker. Navnet på turen og selve ruten lagres ikke, bare at det finnes et kart. */
 export function slank(a: Aktivitet): Aktivitet {
   return {
@@ -153,6 +159,7 @@ export function slank(a: Aktivitet): Aktivitet {
     type: a.type, sport_type: a.sport_type, start_date: a.start_date, start_date_local: a.start_date_local, start_latlng: a.start_latlng,
     map: { summary_polyline: a.map?.summary_polyline ? a.private ? 'privat' : a.map.summary_polyline : null }, trainer: a.trainer, commute: a.commute, manual: a.manual, private: a.private,
     kudos_count: a.kudos_count ?? 0, comment_count: a.comment_count ?? 0, athlete_count: a.athlete_count ?? 1, total_photo_count: a.total_photo_count ?? 0,
+    achievement_count: a.achievement_count ?? 0, workout_type: a.workout_type ?? null, tittel: tittel(a.name),
     max_speed: a.max_speed ?? 0, average_speed: a.average_speed ?? 0, average_watts: a.average_watts, max_watts: a.max_watts, device_watts: a.device_watts, kilojoules: a.kilojoules,
   };
 }
@@ -263,7 +270,7 @@ export function rydd(o: Oppsett, alt = false): string[] {
     } catch { return o.m.naa() - statSync(f).mtimeMs; }
   };
   const raw = join(o.data, 'raw'), slettet: string[] = [];
-  for (const f of [...jsonfiler(raw), ...jsonfiler(join(raw, 'strava')), ...jsonfiler(join(o.data, 'pagaar')), join(o.data, 'wrapped.json'), join(o.data, 'kontrollrapport.md')]) {
+  for (const f of [...jsonfiler(raw), ...jsonfiler(join(raw, 'strava')), ...jsonfiler(join(raw, 'historikk')), ...jsonfiler(join(o.data, 'pagaar')), join(o.data, 'wrapped.json'), join(o.data, 'kontrollrapport.md')]) {
     if (existsSync(f) && (alt || alder(f) > HOLDBARHET)) { rmSync(f); slettet.push(basename(f)); }
   }
   return slettet;

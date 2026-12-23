@@ -61,7 +61,7 @@ await Promise.all([1, 2, 3, 4, 5, 6, 7, 8].map(async () => {
     await q.keyboard.press('Home'); for (let j = 0; j < i; j++) await q.keyboard.press('ArrowDown');
     let s = await sett(q);
     for (;;) {
-      await q.waitForTimeout(s.id === 'lengst' ? (s.steg.startsWith('0') ? 13_000 : 6500) : 3900); s = await sett(q);
+      await q.waitForTimeout(s.id === 'lengst' ? 21_500 : 3900); s = await sett(q);
       if (s.igjen) feil.push(`${s.id} ${s.steg}: ${s.igjen} animasjoner ble ikke ferdige`);
       const [a, t] = s.steg.split('/'); if (a === t) break; await q.keyboard.press('Space');
     }

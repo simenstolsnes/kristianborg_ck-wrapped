@@ -22,6 +22,7 @@ it('fungerer med bare kudos_count, og viser ikke halvferdige giverlister', () =>
   expect(lagKudos([t, u], [], M, 1).ut).toMatchObject({ ga: null, nett: null, perTur: 2 });
   expect(lagKudos([t, u], [fil('A', { [t.a.id]: [N('Dag', 'E.')] })], M, 1).ut.ga).toBeNull();
 });
+it('holder private turer utenfor totalen, også når de har kudos', () => { expect(lagKudos([tur('A', { kudos_count: 10 }), tur('A', { kudos_count: 7, private: true })], [], M, 1).total).toBe(10); });
 it('holder private turer utenfor snittet', () => { expect(lagKudos([tur('A', { kudos_count: 10 }), tur('A', { kudos_count: 0, private: true })], [], M, 1).ut.perTur).toBe(10); });
 it('quizen har alltid riktig svar og tre ulike alternativer', () => {
   for (const n of [99, 100, 101]) { const { ut, total } = lagKudos([tur('A', { kudos_count: n })], [], M, 1); expect(ut.quiz).toContain(total); expect(new Set(ut.quiz).size).toBe(3); }

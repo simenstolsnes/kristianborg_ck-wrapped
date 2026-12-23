@@ -3,7 +3,7 @@ import type { Aktivitet, Konfig, Medlemmer, RaaMedlem, Tur } from './typer.ts';
 export interface Utvalg {
   turer: Tur[];
   kontroll: {
-    raa: number; andreAktiviteter: number; utenforPeriode: number; innendorsMerket: number; innendorsAntatt: number;
+    raa: number; andreAktiviteter: number; elsykkel: number; utenforPeriode: number; innendorsMerket: number; innendorsAntatt: number;
     utenKartMenMedHoydemeter: number; dubletter: number; forRaske: { navn: string; dag: string; kmt: number }[];
     toppfartFjernet: { navn: string; dag: string; kmt: number; grunn: string }[];
   };
@@ -30,7 +30,7 @@ const rikhet = (a: Aktivitet) => (harKart(a) ? 1e7 : 0) + (a.device_watts ? 1e6 
 
 export function velgTurer(raa: RaaMedlem[], medlemmer: Medlemmer, k: Konfig): Utvalg {
   const kontroll: Utvalg['kontroll'] = {
-    raa: 0, andreAktiviteter: 0, utenforPeriode: 0, innendorsMerket: 0, innendorsAntatt: 0,
+    raa: 0, andreAktiviteter: 0, elsykkel: 0, utenforPeriode: 0, innendorsMerket: 0, innendorsAntatt: 0,
     utenKartMenMedHoydemeter: 0, dubletter: 0, forRaske: [], toppfartFjernet: [],
   };
   const turer: Tur[] = [];
@@ -42,7 +42,7 @@ export function velgTurer(raa: RaaMedlem[], medlemmer: Medlemmer, k: Konfig): Ut
     for (const a of [...r.aktiviteter].sort((x, y) => rikhet(y) - rikhet(x) || x.id - y.id)) {
       kontroll.raa++;
       if (a.sport_type === 'VirtualRide') { kontroll.innendorsMerket++; continue; }
-      if (!k.typer.includes(a.sport_type)) { kontroll.andreAktiviteter++; continue; }
+      if (!k.typer.includes(a.sport_type)) { if (/^E.*BikeRide$/.test(a.sport_type)) kontroll.elsykkel++; else kontroll.andreAktiviteter++; continue; }
       const dag = a.start_date_local.slice(0, 10); // Lokal tid, selv om Strava skriver Z bak.
       if (dag < k.periode.fra || (k.periode.til && dag > k.periode.til)) { kontroll.utenforPeriode++; continue; }
       if (a.trainer) { kontroll.innendorsMerket++; continue; }

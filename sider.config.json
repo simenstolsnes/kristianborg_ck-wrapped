@@ -19,9 +19,15 @@
     { "id": "private", "paa": true },
     { "id": "kudosquiz", "paa": true },
     { "id": "kudosanalyse", "paa": true },
+    { "id": "kudosplott", "paa": true },
+    { "id": "kudosmodell", "paa": true },
+    { "id": "kudosfunn", "paa": true },
     { "id": "kudosfolger", "paa": true },
-    { "id": "bildekudos", "paa": true, "bilde": "dfd3bd41-ea9a-40fd-950b-66c251a4882d.jpg" },
-    { "id": "fellestur", "paa": true, "bilde": "f37dde00-4a4e-4446-8f16-9bd55a5608d2.jpg" },
+    { "id": "bildekudos", "paa": false, "bilde": "dfd3bd41-ea9a-40fd-950b-66c251a4882d.jpg" },
+    { "id": "fellestur", "paa": false, "bilde": "f37dde00-4a4e-4446-8f16-9bd55a5608d2.jpg" },
+    { "id": "utvikling", "paa": true },
+    { "id": "endring", "paa": true },
+    { "id": "trening", "paa": true },
     { "id": "feltet", "paa": true },
     { "id": "kuriosa", "paa": false }
   ]

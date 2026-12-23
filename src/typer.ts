@@ -11,6 +11,9 @@ export interface Aktivitet {
   trainer?: boolean; commute?: boolean; manual?: boolean; private?: boolean;
   kudos_count: number; comment_count: number; athlete_count: number; total_photo_count: number;
   max_speed: number; average_speed: number;
+  achievement_count?: number; workout_type?: number | null;
+  /** Regnes ut av turnavnet når det hentes. Selve navnet lagres aldri. */
+  tittel?: { tegn: number; emoji: boolean; egen: boolean };
   average_watts?: number; max_watts?: number; device_watts?: boolean; kilojoules?: number;
 }
 export interface Kudosgiver { firstname: string; lastname: string }
@@ -22,6 +25,8 @@ export interface RaaMedlem {
   /** Da de eldste kudosgiverne ble hentet. */
   kudosHentet?: string;
 }
+/** Kilometer per dag i tidligere år, og sekunder per idrett og dag i fjor. Verken turer, steder eller navn lagres. */
+export interface Historikk { prefiks: string; utoverId: number; hentet: string; aar: number[]; dager: Record<string, number>; tid?: Record<string, Record<string, number>> }
 export interface Medlem { navn: string; med: boolean; folgere?: number | null; kudosnavn?: string[] }
 export type Medlemmer = Record<string, Medlem>;
 
@@ -52,6 +57,20 @@ export interface Wrapped {
     kommentar: { med: number; uten: number } | null;
     quiz: number[];
   };
+  /** Én tur per punkt: [km, kudos per 100 følgere]. Linjen er [km, snitt, nedre kvartil, øvre kvartil]. Uten navn og dato. */
+  kudosplott: { punkter: number[][]; linje: number[][]; r: number } | null;
+  kudosmodell: {
+    turer: number; /** Prosent av variasjonen som forklares på turer modellen ikke har sett. */ treff: number;
+    /** punkter er par av utslag (tusendels log) og hvor høy verdien var, 0–9. */
+    rader: { id: string; andel: number; punkter: number[] }[]; samlet: number[];
+    overraskelser: { id: string; prosent: number }[]; /** Faktorer som nesten ikke betyr noe. */ uten: string[];
+  } | null;
+  /** Klubbens kilometer fra nyttår til samme dato (MM-DD) hvert år. Null hvis noen mangler tidligere år. */
+  utvikling: { til: string; aar: { aar: number; km: number; ryttere: number }[];
+    /** Endring fra i fjor per person, størst nedgang først. prosent er null for dem som ikke syklet i fjor. */
+    personer: { navn: string; km: number; prosent: number | null }[] } | null;
+  /** Timer med all trening, i fjor (foer) og i år (naa) til samme dato. bytte gjelder dem som syklet mindre enn i fjor. */
+  trening: { til: string; foer: number; naa: number; idretter: { navn: string; foer: number; naa: number }[]; bytte: { ryttere: number; tapt: number; annet: number } } | null;
   fellestur: { dato: string; km: number; hoydemeter: number; deltakere: string[] } | null;
   vaer: Vaerresultat | null;
   /** Antall turer per kartrute. Aldri hele ruter, navn, datoer eller koordinater. */

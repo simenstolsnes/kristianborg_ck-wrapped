@@ -63,6 +63,7 @@ async function start() {
     for (const e of [pinner[0].parentElement!, prikker, merke]) if (e) e.style.color = farge;
     pinner.forEach((p, k) => { p.classList.toggle('f', k <= i); (p as HTMLElement).style.color = side.delt && k >= pinner.length / 2 ? '#03211F' : ''; });
     if (side.delt) prikker.style.color = '#03211F';
+    if (ferdig) kjorSteg.get(0)?.forEach(f => f(true));
     if (ferdig) for (let n = 1; n <= antallSteg; n++) { vist.add(n); visSteg(n, true); }
     tegnPrikker(); scene.dataset.side = side.id;
   }

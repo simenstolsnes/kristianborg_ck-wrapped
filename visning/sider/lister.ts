@@ -5,16 +5,18 @@ const paaSkive = (v: number, r: number) => { const a = grad(v) * Math.PI / 180; 
 
 /** Høyden på hver bane i løpet. Alle skal få plass på 642 piksler. */
 const bane = (n: number) => Math.min(107, Math.floor(642 / n));
+/** Så mange vises samtidig i løpet, og så lenge varer det i sekunder. */
+const PLASSER = 10, LOPSTID = 19;
 
 export const lister: Side[] = [{
   id: 'startnumre', tema: 'gronn',
   html: ({ d }) => {
     const t = d.topplister, priser = ([['Flest turer', 'turer', t.flestTurer, 0], ['Lengste tur', 'kilometer på én tur', t.lengsteTur, 1], ['Langt hver gang', 'kilometer i snitt per tur', t.snittdistanse, 1], ['Fjellgeita', 'høydemeter per kilometer', t.fjellgeit, 1]] as const);
-    return `<style>#nummer{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;height:590px;margin-top:34px;perspective:1800px}#nummer .kort{position:relative;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.9,.3,1.2)}.straks #nummer .kort{transition:none}#nummer .snudd{transform:rotateY(180deg)}
+    return `<style>#nummer{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;height:570px;margin-top:26px;perspective:1800px}#nummer .kort{position:relative;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.9,.3,1.2)}.straks #nummer .kort{transition:none}#nummer .snudd{transform:rotateY(180deg)}
       #nummer .kort>div{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;padding:74px 24px 26px;color:var(--natt);background:radial-gradient(circle at 34px 34px,var(--s) 10px,transparent 11px),radial-gradient(circle at calc(100% - 34px) 34px,var(--s) 10px,transparent 11px),#fff}
       #nummer .kort>.bak{transform:rotateY(180deg);background:var(--natt);color:#fff;padding:28px 24px}#nummer h3{font-size:52px}#nummer .bak h3{font-size:42px;margin-bottom:14px}
       #nummer li{border-top:3px solid #ffffff3d;padding:11px 0;display:grid;grid-template-columns:34px 1fr;font:800 38px/1 "Barlow Condensed",sans-serif}#nummer li .n{height:76px;display:flex;align-items:center}#nummer li b{grid-column:2;font-size:50px;color:var(--mel)}#nummer li:nth-child(1) b{color:#fff}#nummer li>span:first-child{opacity:.65;padding-top:20px}</style>
-      <h2 class="inn">Fire priser. Hvem eier tallet?</h2><div id="nummer" class="inn" style="--d:1">${priser.map(([navn, enhet, l, des], i) => `<div class="kort" data-klikk="${i + 1}" style="cursor:pointer"><div style="align-items:center;text-align:center;justify-content:center;gap:20px"><b class="stor tilpass" style="font-size:190px;color:var(--p);width:100%">${l.rader.length ? nf(l.rader[0].verdi, des) : '–'}</b><p class="liten" style="font-weight:600;height:74px">${enhet}</p><h3>${navn}</h3></div><div class="bak"><h3>${navn}</h3><ol>${l.rader.map(r => `<li><span>${r.plass}</span><span class="n"><span class="tilpass" style="max-height:76px;overflow:hidden">${esc(r.navn)}</span></span><b>${nf(r.verdi, des)}</b></li>`).join('')}</ol></div></div>`).join('')}</div>`;
+      <h2 class="inn">Fire priser. Hvem eier tallet?</h2><div id="nummer" class="inn" style="--d:1">${priser.map(([navn, enhet, l, des], i) => `<div class="kort" data-klikk="${i + 1}" style="cursor:pointer"><div style="align-items:center;text-align:center;justify-content:center;gap:20px"><b class="stor tilpass" style="font-size:190px;color:var(--p);width:100%">${l.rader.length ? nf(l.rader[0].verdi, des) : '–'}</b><p class="liten" style="font-weight:600;height:74px">${enhet}</p><h3>${navn}</h3></div><div class="bak"><h3>${navn}</h3><ol>${l.rader.map(r => `<li><span>${r.plass}</span><span class="n"><span class="tilpass" style="max-height:76px;overflow:hidden">${esc(r.navn)}</span></span><b>${nf(r.verdi, des)}</b></li>`).join('')}</ol></div></div>`).join('')}</div><p class="abs inn" style="--d:2;left:80px;bottom:34px;font-size:26px">Alle underlag, også private turer. Uten pendling.</p>`;
   },
   start(c) { c.qa('.kort').forEach((k, i) => c.steg(i + 1, () => k.classList.add('snudd'))); },
 }, {
@@ -23,7 +25,7 @@ export const lister: Side[] = [{
     return `<svg class="abs" style="left:70px;top:205px;width:620px" viewBox="0 0 400 400"><circle cx="200" cy="200" r="196" fill="${F.p}"/><circle cx="200" cy="200" r="180" fill="#fff"/>${serie(51, i => { const v = i * 2; return `<path d="M${paaSkive(v, 172)} ${paaSkive(v, v % 10 ? 162 : 150)}" stroke="${F.natt}" stroke-width="${v % 10 ? 1.5 : 4}"/>${v % 20 ? '' : `<text class="bc" x="${paaSkive(v, 126)[0]}" y="${paaSkive(v, 126)[1] + 9}" text-anchor="middle" fill="${F.natt}" font-size="28">${v}</text>`}`; }).join('')}<path d="M${paaSkive(d.klubbfart, 178)} ${paaSkive(d.klubbfart, 146)}" stroke="${F.p}" stroke-width="7"/>
       <g id="nal" style="transform-origin:200px 200px;transform:rotate(${grad(d.klubbfart)}deg)"><path d="M193 220 198 58h4L207 220Z" fill="${F.s}"/></g><circle cx="200" cy="200" r="15" fill="${F.natt}"/><text id="fart" class="bc" x="200" y="290" text-anchor="middle" fill="${F.natt}" font-size="58">${nf(d.klubbfart, 1)}</text><text id="hva" x="200" y="318" text-anchor="middle" fill="${F.natt}" font-size="18" font-weight="600">km/t, hele klubben</text></svg>
       <h2 class="inn">Hvem holder høyest snittfart?</h2><div class="abs" style="left:770px;right:80px;top:215px">${liste(d.topplister.raskest, v => `${nf(v, 1)} <small>km/t</small>`, { steg: 1, klasse: 'vinner' })}</div>
-      <p class="abs liten inn" style="--d:6;left:770px;bottom:40px;font-size:26px;font-weight:400">Samlet snittfart på turer over 30 km. Uten terreng og elsykkel.</p>`;
+      <p class="abs liten inn" style="--d:6;left:770px;bottom:40px;font-size:26px;font-weight:400">Samlet snittfart på turer over 30 km. Uten terreng.</p>`;
   },
   start(c) {
     const nal = c.q('#nal'), fart = c.q('#fart'), hva = c.q('#hva'); let na = c.d.klubbfart;
@@ -101,31 +103,29 @@ export const lister: Side[] = [{
 }, {
   id: 'lengst', tema: 'mint',
   html: ({ d }) => `<style>#lop{left:80px;right:80px;top:212px;height:640px}.bane{position:absolute;left:0;right:0;height:calc(var(--bane) - 1px);border-bottom:4px solid var(--natt)}.bane .n{position:absolute;left:0;bottom:4px;width:330px;height:calc(var(--bane) - 10px);display:flex;align-items:flex-end;font:800 calc(18px + var(--bane)*.225)/1 "Barlow Condensed",sans-serif}.bane .n span{max-height:calc(var(--bane) - 10px);width:100%}.bane i{position:absolute;left:340px;bottom:0;height:calc(var(--bane)*.13);background:var(--p)}.bane svg{position:absolute;bottom:-1px;width:calc(var(--bane)*1.215);height:calc(var(--bane)*.916)}.bane b{position:absolute;bottom:calc(var(--bane)*.13);font:800 calc(var(--bane)*.56)/1 "Barlow Condensed",sans-serif;white-space:nowrap}.bane.en i{background:var(--s)}.bane.en b{font-size:calc(var(--bane)*.75)}</style>
-      <h2 class="inn">Hvem syklet lengst?</h2><div class="abs stor" id="mnd" style="right:80px;top:96px;font-size:70px;color:var(--p)"></div><div id="lop" class="abs" style="--bane:${bane(d.lopet.ryttere.length)}px">${d.lopet.ryttere.map(r => `<div class="bane"><div class="n"><span class="tilpass">${esc(r.navn)}</span></div><i></i><svg viewBox="0 0 185 140">${rytter(F.p)}</svg><b></b></div>`).join('')}</div>`,
+      <h2 class="inn">Hvem syklet lengst utendørs?</h2><div class="abs stor" id="mnd" style="right:80px;top:96px;font-size:70px;color:var(--p)"></div><div id="lop" class="abs" style="--bane:${bane(Math.min(PLASSER, d.lopet.ryttere.length))}px">${d.lopet.ryttere.map(r => `<div class="bane"><div class="n"><span class="tilpass">${esc(r.navn)}</span></div><i></i><svg viewBox="0 0 185 140">${rytter(F.p)}</svg><b></b></div>`).join('')}</div>`,
   start(c) {
-    const { ryttere: R, datoer } = c.d.lopet, baner = c.qa('.bane'), mnd = c.q('#mnd'), siste = datoer.length - 1, stopp = Math.max(0, siste - 5), ukerIgjen = Math.round((Date.parse(datoer[siste]) - Date.parse(datoer[stopp])) / 6048e5), maks = R[0].km[siste];
-    const B = bane(R.length), y = R.map((_, i) => i * B); let na = 0;
+    const { ryttere: R, datoer } = c.d.lopet, baner = c.qa('.bane'), mnd = c.q('#mnd'), siste = datoer.length - 1, maks = R[0].km[siste];
+    const B = bane(Math.min(PLASSER, R.length)), y = R.map((_, i) => i * B);
     const tegn = (u: number, myk: number) => {
       const a = Math.floor(u), f = u - a, km = R.map(r => r.km[a] + (r.km[Math.min(a + 1, siste)] - r.km[a]) * f), rekke = R.map((_, i) => i).sort((i, j) => km[j] - km[i] || i - j);
       rekke.forEach((i, plass) => {
-        y[i] += (plass * B - y[i]) * myk;
-        const b = baner[i], w = km[i] / maks * 700; b.style.transform = `translateY(${y[i]}px)`;
+        // De ti beste akkurat nå vises. Resten venter rett under den nederste banen, og tones inn når de rykker opp.
+        const maal = Math.min(plass, PLASSER) * B; y[i] += (maal - y[i]) * myk; if (Math.abs(maal - y[i]) < .3) y[i] = maal;
+        const b = baner[i], w = km[i] / maks * 700, synlig = km[i] > 0 ? Math.min(1, Math.max(0, PLASSER - y[i] / B)) : 0;
+        b.style.display = synlig ? '' : 'none'; if (!synlig) return;
+        b.style.opacity = `${synlig}`; b.style.transform = `translateY(${y[i]}px)`;
         (b.querySelector('i') as HTMLElement).style.width = `${w + 40}px`; b.querySelector('svg')!.style.left = `${330 + w}px`;
         const t = b.querySelector('b')!; t.style.left = `${342 + B * 1.215 + w}px`; t.textContent = `${nf(km[i])} km`;
         traakk(b.querySelector('svg')!, km[i] / maks * 70 + i);
       });
-      const dag = datoer[Math.round(u)]; mnd.textContent = u >= siste ? `Per ${dato(datoer[siste])}` : u === stopp ? `${dato(dag)}: ${ukerIgjen} uker igjen` : stor(MND[+dag.slice(5, 7) - 1]);
-      na = u;
+      mnd.textContent = u >= siste ? dato(datoer[siste]) : stor(MND[+datoer[Math.round(u)].slice(5, 7) - 1]);
     };
-    let mal = -1; // Hopper rett dit løpet skulle når siden forlates eller neste steg kommer.
-    const kjor = (fra: number, til: number, sek: number, vent: number, ferdig?: () => void) => {
-      const id = ++mal; let slutt = false;
-      if (c.rolig) { tegn(til, 1); ferdig?.(); return; }
-      tegn(fra, 1);
-      c.loop(t => { if (id !== mal || slutt) return; const k = Math.min(1, Math.max(0, t - vent) / sek), rest = t > vent + sek + .8; tegn(fra + (til - fra) * k, rest ? 1 : .14); if (rest) { slutt = true; ferdig?.(); } });
-    };
-    const kroning = () => R.forEach((r, i) => baner[i].classList.toggle('en', r.plass === 1));
-    kjor(0, stopp, 11, .4);
-    c.steg(1, straks => { if (straks) { mal++; tegn(siste, 1); kroning(); } else kjor(Math.max(na, stopp), siste, 4.5, .1, kroning); });
+    let ferdig = false;
+    const slutt = () => { ferdig = true; tegn(siste, 1); R.forEach((r, i) => { baner[i].classList.toggle('en', r.plass === 1); if (baner[i].style.display === 'none') baner[i].remove(); }); };
+    c.steg(0, slutt); // Kommer man bakover til siden, står resultatet klart.
+    if (c.rolig) return slutt();
+    tegn(0, 1);
+    c.loop(t => { if (ferdig) return; const k = Math.min(1, Math.max(0, t - .4) / LOPSTID); if (t > LOPSTID + 1.2) slutt(); else tegn(siste * k, .14); });
   },
 }];

@@ -56,10 +56,10 @@ async function arbeider() {
     await s.waitForFunction(() => document.querySelector<HTMLElement>('#scene')?.dataset.side, null, { timeout: 20000 });
     if (await s.getAttribute('#scene', 'data-side') !== id) { if (!mangler.includes(id)) feil.push(`${id}: siden ble hoppet over`); continue; }
     if (mangler.includes(id)) feil.push(`${id}: siden skulle vært hoppet over`);
-    await s.waitForTimeout(id === 'lengst' ? 13500 : 4500);
+    await s.waitForTimeout(id === 'lengst' ? 21500 : 4500);
     const antall = Number((await s.getAttribute('#scene', 'data-framdrift'))!.split('/')[1]);
     for (let i = 0; i <= antall; i++) {
-      if (i) { await s.keyboard.press('Space'); await s.waitForTimeout(id === 'lengst' ? 6200 : i === antall || id === 'raskest' || id === 'varmekart' ? 3600 : 1300); }
+      if (i) { await s.keyboard.press('Space'); await s.waitForTimeout(i === antall || id === 'raskest' || id === 'varmekart' ? 3600 : 1300); }
       await s.screenshot({ path: join(ut, `${nr}-${id}-${i}.png`) });
       feil.push(...(await s.evaluate(sjekk)).map(f => `${id} (steg ${i}): ${f}`));
     }

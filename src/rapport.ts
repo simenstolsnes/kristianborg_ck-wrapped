@@ -7,7 +7,7 @@ export function lagRapport(w: Wrapped, k: Kontroll, varselAndel: number): string
   const l: string[] = [`# Kontrollrapport ${w.meta.aar}${w.meta.syntetisk ? ' (EKSEMPELDATA)' : ''}`, '', `Periode ${w.meta.fra} til ${w.meta.til}. ${w.meta.ryttere} av ${w.meta.medlemmer} medlemmer har turer.`, ''];
   const t = k.turer;
   l.push('## Utvalg', '', '| | Antall |', '|---|---:|',
-    ...([['Aktiviteter lest', t.raa], ['Ikke sykling', t.andreAktiviteter], ['Utenfor perioden', t.utenforPeriode], ['Innendørs, merket', t.innendorsMerket], ['Innendørs, antatt (uten kart og høydemeter)', t.innendorsAntatt], ['Dubletter', t.dubletter], ['Fjernet for umulig snittfart', t.forRaske.length], ['**Turer som teller**', w.sum.turer], ['… av dem uten kart, men med høydemeter', t.utenKartMenMedHoydemeter]] as [string, number][]).map(([a, b]) => `| ${a} | ${nf(b)} |`), '');
+    ...([['Aktiviteter lest', t.raa], ['Ikke sykling', t.andreAktiviteter], ['Elsykkel', t.elsykkel], ['Utenfor perioden', t.utenforPeriode], ['Innendørs, merket', t.innendorsMerket], ['Innendørs, antatt (uten kart og høydemeter)', t.innendorsAntatt], ['Dubletter', t.dubletter], ['Fjernet for umulig snittfart', t.forRaske.length], ['**Turer som teller**', w.sum.turer], ['… av dem uten kart, men med høydemeter', t.utenKartMenMedHoydemeter]] as [string, number][]).map(([a, b]) => `| ${a} | ${nf(b)} |`), '');
   if (t.forRaske.length) l.push('### Fjernet helt', '', ...t.forRaske.map(x => `- ${x.navn}, ${x.dag}: ${nf(x.kmt, 1)} km/t i snitt`), '');
   if (t.toppfartFjernet.length) l.push('### Toppfart fjernet (turen teller ellers)', '', ...t.toppfartFjernet.map(x => `- ${x.navn}, ${x.dag}: ${nf(x.kmt, 1)} km/t, ${x.grunn}`), '');
   const s = w.sum, rad = (a: string, b: string) => `| ${a} | ${b} |`, mnd = ['jan', 'feb', 'mar', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'des'], kud = w.kudos, f = w.fellestur, vk = w.vaer?.klubb;
@@ -19,22 +19,26 @@ export function lagRapport(w: Wrapped, k: Kontroll, varselAndel: number): string
     rad('varmekart', w.varmekart ? `${nf(w.varmekart.turer)} turer, se Heatmap under` : 'Vises ikke, mangler rutelinjer'),
     rad('klubbvaer', vk ? `${nf(vk.regn, 1)} ryttere per dag på ${vk.regndager} regndager, ${nf(vk.tort, 1)} på ${vk.torreDager} oppholdsdager: ${vk.prosentFaerre} % færre` : 'Vises ikke, for lite værdata'),
     rad('hamburgere', `${nf(w.hamburgere.kcal)} kcal fra ${nf(w.hamburgere.turer)} turer med energitall, delt på ${nf(w.hamburgere.antall ? w.hamburgere.kcal / w.hamburgere.antall : 0)} = ${nf(w.hamburgere.antall)}. ${nf(s.turer - w.hamburgere.turer)} turer mangler energitall`),
-    rad('startnumre', 'Listene flestTurer, lengsteTur, snittdistanse og fjellgeit under'),
+    rad('startnumre', `Listene flestTurer, lengsteTur, snittdistanse og fjellgeit under. Bygger på ${nf(k.priser.med)} turer, der ${nf(k.priser.private)} er private. Uten ${nf(k.priser.pendling)} merket som pendling`),
     rad('raskest', `Klubben samlet ${nf(w.klubbfart, 1)} km/t. Listen raskest under`), rad('toppfart', 'Listen toppfart under'),
     rad('watt', 'Listen snittwatt under'), rad('makswatt', 'Listen makswatt under'), rad('klatring', 'Listen klatring under'),
     rad('allvaer', w.vaer?.allvaer.length && w.vaer.finvaer.length ? 'Tabellen Værfasthet nederst' : 'Vises ikke, for lite værdata'),
     rad('private', `${nf(w.private.turer)} turer, ${nf(w.private.andel)} % av alle. Listen private under`),
     rad('kudosquiz', `${nf(s.kudos)} kudos`),
     rad('kudosanalyse', `${nf(kud.perTur, 1)} per tur. ${kud.klasser.map(x => `${x.navn}: ${nf(x.snitt, 1)} (${x.turer} turer)`).join(', ')}. Sammenheng med lengde: ${nf(kud.korrelasjon, 2)}`),
+    rad('kudosplott', w.kudosplott ? `${nf(w.kudosplott.punkter.length)} turer, r = ${nf(w.kudosplott.r, 2)}` : 'Vises ikke, mangler følgertall'), rad('kudosmodell og kudosfunn', 'Se Kudosmodell under'),
     ...([['fikk flest', kud.fikk], ['flest per tur', kud.perTurListe], ['ga flest', kud.ga], ['per 100 følgere', kud.perFolger]] as const).map(([n, x]) => rad(`kudos, ${n}`, x ? x.rader.map(r => `${r.plass}. ${r.navn} ${nf(r.verdi, 1)}`).join(', ') : 'Vises ikke, mangler data')),
     rad('bildekudos', kud.bilde ? `Med bilde ${nf(kud.bilde.med, 1)} (${kud.bilde.turerMed} turer), uten ${nf(kud.bilde.uten, 1)} (${kud.bilde.turerUten} turer)` : 'Vises ikke, for få turer'),
     rad('fellestur', f ? `${f.dato}: ${nf(f.km)} km, ${nf(f.hoydemeter)} m, ${f.deltakere.join(', ')}` : 'Vises ikke, fant ingen bekreftet fellestur'),
-    rad('lengst', 'Listen lengst under'), rad('feltet', `${w.meta.ryttere} ryttere, ${nf(s.km)} km, ${nf(s.hoydemeter)} m, ${nf(s.turer)} turer, ${nf(s.timer)} timer`),
+    rad('lengst', 'Listen lengst under'), rad('utvikling', w.utvikling ? `Til og med ${w.utvikling.til.slice(3)}.${w.utvikling.til.slice(0, 2)}. hvert år: ${w.utvikling.aar.map(a => `${a.aar}: ${nf(a.km)} km (${a.ryttere} ryttere)`).join(', ')}` : `Vises ikke, mangler tidligere år for ${k.utvikling.mangler.join(', ')}`), rad('endring', w.utvikling?.personer.map(p => `${p.navn}: ${nf(p.km)} km${p.prosent === null ? '' : ` (${p.prosent} %)`}`).join(', ') ?? 'Vises ikke, mangler tidligere år'), rad('trening', w.trening ? `${nf(w.trening.foer)} timer i fjor, ${nf(w.trening.naa)} i år. ${w.trening.idretter.map(i => `${i.navn}: ${nf(i.foer)} → ${nf(i.naa)}`).join(', ')}` : 'Vises ikke, mangler tid per idrett. Kjør historikk'), rad('feltet', `${w.meta.ryttere} ryttere, ${nf(s.km)} km, ${nf(s.hoydemeter)} m, ${nf(s.turer)} turer, ${nf(s.timer)} timer`),
     rad('kuriosa', w.vaer?.kuriosa ? Object.entries(w.vaer.kuriosa).map(([n, x]) => `${n} ${nf(x.verdi, 1)} (${x.navn.join(', ')}, ${x.dato})`).join(', ') : 'Vises ikke, for lite værdata'), '');
   l.push('## Topplister', '');
   for (const [n, liste] of Object.entries(w.topplister)) l.push(`**${n}:** ${liste.rader.map(r => `${r.plass}. ${r.navn} ${nf(r.verdi, 1)}`).join(' · ') || 'ingen'}${liste.utelatt ? ` (+${liste.utelatt} delt)` : ''}`, '');
   const q = k.kudos;
   l.push('## Kudos', '', `Givere hentet for ${nf(q.turerMedGivere)} turer, mangler for ${nf(q.turerUtenGivere)}. Fra medlemmer: ${nf(q.fraMedlemmer)}. Fra andre: ${nf(q.fraAndre)}. Ikke talt fordi navnet er tvetydig: ${nf(q.tvetydige)}${q.tvetydigeNavn.length ? ` (${q.tvetydigeNavn.join(', ')})` : ''}.`, '');
+  const km = w.kudosmodell;
+  l.push('## Kudosmodell', '', km ? `${nf(km.turer)} turer. Forklarer ${km.treff} % av variasjonen på turer modellen ikke har sett. Viktigst: ${km.rader.map(r => `${r.id} ${r.andel} %`).join(', ')}.` : 'Vises ikke, for få turer eller for dårlig treff.', '');
+  if (k.kudosfunn.length) l.push('Endring i kudos når bare én faktor byttes ut. «Stabil» er andelen omkamper med andre ryttere som ga samme retning.', '', '| Faktor | Endring | De fleste omkampene | Stabil |', '|---|---:|---:|---:|', ...k.kudosfunn.map(f => `| ${f.id} | ${f.prosent} % | ${f.fra} til ${f.til} % | ${Math.round(100 * f.stabil)} % |`), '');
   l.push('## Fellesturer', '', `${k.felles.grupper} grupper funnet, ${k.felles.bekreftet} bekreftet av athlete_count. Strava merker ${k.felles.stravaSierFelles} turer som felles, også med folk utenfor klubben.`, '');
   const vm = k.varmekart;
   l.push('## Heatmap', '', `${nf(vm.medLinje)} turer er med. ${nf(vm.private)} private turer er holdt utenfor, og ${nf(vm.utenLinje)} mangler rutelinje. ${nf(vm.utenfor)} startet utenfor alle områdene i kart/lag-kart.py.`, '');

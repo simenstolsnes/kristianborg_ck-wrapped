@@ -22,8 +22,9 @@ describe('utvalg', () => {
   it('beholder flate turer med kart, og turer uten startsted', () => {
     expect(velg(akt({ total_elevation_gain: 0 }), akt({ start_latlng: [], start_date: '2026-06-12T15:00:00Z' })).turer).toHaveLength(2);
   });
-  it('teller pendling, elsykkel og private turer', () => {
-    expect(velg(akt({ commute: true }), akt({ sport_type: 'EBikeRide', start_date: '2026-06-11T15:00:00Z' }), akt({ private: true, start_date: '2026-06-12T15:00:00Z' })).turer).toHaveLength(3);
+  it('teller pendling og private turer, men ikke elsykkel', () => {
+    expect(velg(akt({ commute: true }), akt({ sport_type: 'EBikeRide', start_date: '2026-06-11T15:00:00Z' }), akt({ private: true, start_date: '2026-06-12T15:00:00Z' })).turer).toHaveLength(2);
+    expect(velg(akt({ sport_type: 'EBikeRide' }), akt({ sport_type: 'EMountainBikeRide' }), akt({ sport_type: 'Run' })).kontroll).toMatchObject({ elsykkel: 2, andreAktiviteter: 1 });
   });
   it('bruker lokal dato ved årsskiftet', () => {
     expect(velg(akt({ start_date: '2025-12-31T23:30:00Z', start_date_local: '2026-01-01T00:30:00Z' })).turer).toHaveLength(1);
@@ -50,7 +51,7 @@ describe('topplister', () => {
   });
   it('regner fart som samlet distanse delt på samlet tid', () => {
     const l = [tur('A', { distance: 100000, moving_time: 14400 }), ...Array.from({ length: 4 }, () => tur('A', { distance: 31000, moving_time: 3100 })),
-      tur('A', { distance: 20000, moving_time: 1500 }), tur('A', { distance: 40000, moving_time: 3600, sport_type: 'EBikeRide' }), tur('A', { distance: 40000, moving_time: 9000, sport_type: 'MountainBikeRide' })];
+      tur('A', { distance: 20000, moving_time: 1500 }), tur('A', { distance: 40000, moving_time: 3600, sport_type: 'MountainBikeRide' }), tur('A', { distance: 40000, moving_time: 9000, sport_type: 'MountainBikeRide' })];
     expect(lagTopplister(l, konfig).lister.raskest.rader[0].verdi).toBe(30.1); // 224 km på 26 800 s
   });
   it('teller private turer og andelen', () => {
@@ -77,4 +78,17 @@ it('finner travleste tretimersvindu', () => {
 it('lar kappløpet ende på samme sum som topplisten', () => {
   const l = [tur('A'), tur('A', { start_date_local: '2026-12-20T10:00:00Z' }), tur('B')], r = lopet(l, '2026-01-01', '2026-12-22');
   expect(r.ryttere.map(x => x.km.at(-1))).toEqual([80, 40]); expect(r.ryttere[0].km.at(-2)).toBe(40); expect(r.datoer.at(-1)).toBe('2026-12-22');
+});
+it('tar med den som var blant de ti beste i mai, men ikke i desember', () => {
+  const paa = (p: string, dag: string, km: number) => tur(p, { start_date_local: `${dag}T10:00:00Z`, distance: km * 1000 });
+  const andre = Array.from({ length: 10 }, (_, i) => paa(`R${i}`, '2026-11-02', 500 + i)), r = lopet([paa('MAI', '2026-05-04', 100), paa('SEN', '2026-12-20', 50), ...andre], '2026-01-01', '2026-12-22');
+  expect(r.ryttere.map(x => x.navn)).toContain('MAI'); expect(r.ryttere.find(x => x.navn === 'MAI')!.plass).toBe(11);
+  expect(r.ryttere.map(x => x.navn)).not.toContain('SEN'); // Aldri blant de ti beste, så navnet lagres ikke.
+});
+it('regner de fire prisene med private turer og alle underlag, men uten pendling', () => {
+  const km = (n: number, e = {}) => tur('A', { distance: n * 1000, ...e });
+  const { lister } = lagTopplister([km(40), km(50, { sport_type: 'GravelRide' }), km(60, { sport_type: 'MountainBikeRide', private: true }), km(200, { commute: true })], { ...konfig, snitt: { minTurer: 1 } });
+  expect(lister.flestTurer.rader[0].verdi).toBe(3); expect(lister.lengsteTur.rader[0].verdi).toBe(60); expect(lister.snittdistanse.rader[0].verdi).toBe(50);
+  expect(lister.lengst.rader[0].verdi).toBe(350); // Pendling teller i «Hvem syklet lengst».
+  expect(lagTopplister([km(10, { commute: true })], konfig).lister.flestTurer.rader).toEqual([]);
 });
